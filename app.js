@@ -284,8 +284,8 @@ function connectGoogleSheets() {
   if (!clientId) return setStatus("Enter Google OAuth Client ID first.");
   if (googleAccessToken) return loadHoldingsFromSheet();
 
-  var scope = "https://googleapis.com";
-  var authBase = "https://google.com";
+  var scope = "https://" + "https://googleapis.com";
+  var authBase = "https://" + "https://google.com";
   window.location.href = authBase +
     "?client_id=" + encodeURIComponent(clientId) +
     "&redirect_uri=" + encodeURIComponent(getRedirectUri()) +
