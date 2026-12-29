@@ -100,9 +100,10 @@
     <div class="field"><label>Finnhub API Key</label><input type="password" id="cfg-finnhub" placeholder="Enter Finnhub key"></div>
     <div class="field"><label>Twelve Data API Key</label><input type="password" id="cfg-twelve" placeholder="Enter Twelve Data key"></div>
     <div class="field"><label>Google Spreadsheet URL or ID</label><input type="text" id="cfg-sheetid" placeholder="Paste full Google Sheet URL or ID"></div>
-    <div class="field"><label>Google Cloud OAuth Client ID</label><input type="text" id="cfg-clientid" placeholder="https://googleusercontent.com"></div>
-    <div style="margin-top:8px;">
-      <button type="button" class="primary" style="width:100%;" id="btn-save-cfg">Save Keys to Phone</button>
+    <div class="field"><label>Google Cloud OAuth Client ID</label><input type="text" id="cfg-clientid" placeholder="123456789-abc.apps.googleusercontent.com"></div>
+    <div style="margin-top:8px; display:grid; grid-template-columns: 1fr 1fr; gap:6px;">
+      <button type="button" class="primary" id="btn-save-cfg">Save Keys</button>
+      <button type="button" id="btn-copy-uri">Copy Redirect URI</button>
     </div>
   </details>
 
@@ -130,6 +131,19 @@
 
   function getRedirectUri() {
     return window.location.origin + window.location.pathname;
+  }
+
+  function copyRedirectUri() {
+    var uri = getRedirectUri();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(uri).then(function() {
+        setStatus("Copied Redirect URI: " + uri);
+      }).catch(function() {
+        setStatus("Redirect URI: " + uri);
+      });
+    } else {
+      setStatus("Redirect URI: " + uri);
+    }
   }
 
   function extractCleanSheetId(rawInput) {
@@ -183,3 +197,347 @@
     setGateBadge("g-bear", isBear ? "TRIPPED" : "CLEAR", isBear);
     setGateBadge("g-buf", (!isBull && !isBear) ? "IN BAND" : "OUTSIDE", false);
     setGateBadge("g-cb3", isCb3 ? "TRIPPED" : "CLEAR", isCb3);
+    setGateBadge("g-cb10", isCb10 ? "TRIPPED" : "CLEAR", isCb10);
+
+    ["p-100", "p-75", "p-50", "p-25", "p-0"].forEach(function(id) {
+      document.getElementById(id).className = "p-box";
+    });
+
+    var dateEl = document.getElementById("eval-date");
+    if (isCb10) {
+      marketData.regime = "DEEP_BEAR_25";
+      setBox("p-25", "active-bear");
+      dateEl.className = "date-cyan";
+    } else if (isBull) {
+      marketData.regime = "BULL_100";
+      setBox("p-100", "active-bull");
+      dateEl.className = "date-red";
+    } else {
+      marketData.regime = "BEAR_50";
+      setBox("p-50", "active-bear");
+      dateEl.className = "date-cyan";
+    }
+  }
+
+  function makeCell(text, cls) {
+    var td = document.createElement("td");
+    if (cls) td.className = cls;
+    td.textContent = text;
+    return td;
+  }
+
+  function renderAccounts() {
+    var container = document.getElementById("accounts-container");
+    container.textContent = "";
+    var accounts = [];
+    portfolio.forEach(function(p) {
+      if (accounts.indexOf(p.account) === -1) accounts.push(p.account);
+    });
+
+    accounts.forEach(function(acct) {
+      var rows = portfolio.filter(function(p) { return p.account === acct; });
+      var nav = rows.reduce(function(s, r) { return s + (r.shares * (r.price || 0)) + (r.cash || 0); }, 0);
+
+      var card = document.createElement("div");
+      card.className = "acct-card";
+
+      var hdr = document.createElement("div");
+      hdr.className = "acct-header";
+
+      var title = document.createElement("span");
+      title.className = "acct-title";
+      title.textContent = acct + " (" + rows[0].ruleset + ")";
+
+      var navEl = document.createElement("span");
+      navEl.className = "acct-nav";
+      navEl.textContent = "$" + nav.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      hdr.appendChild(title);
+      hdr.appendChild(navEl);
+      card.appendChild(hdr);
+
+      var tbl = document.createElement("table");
+      var thead = document.createElement("thead");
+      var trH = document.createElement("tr");
+      ["Ticker", "Shs", "Delta", "Price", "Limit / Skip"].forEach(function(label, idx) {
+        var th = document.createElement("th");
+        if (idx > 0) th.className = "num";
+        th.textContent = label;
+        trH.appendChild(th);
+      });
+      thead.appendChild(trH);
+      tbl.appendChild(thead);
+
+      var tbody = document.createElement("tbody");
+      rows.forEach(function(r) {
+        var tr = document.createElement("tr");
+        var px = r.price || 0;
+        var targetShs = px > 0 ? Math.round((nav * (r.targetWt || 0)) / px) : r.shares;
+        var delta = px > 0 ? (targetShs - r.shares) : 0;
+
+        tr.appendChild(makeCell(r.ticker, "ticker"));
+        tr.appendChild(makeCell(String(r.shares), "num"));
+
+        var tdDelta = document.createElement("td");
+        tdDelta.className = "num";
+        var spDelta = document.createElement("span");
+        if (delta > 0) {
+          spDelta.className = "delta-pos";
+          spDelta.textContent = "+" + delta;
+        } else if (delta < 0) {
+          spDelta.className = "delta-neg";
+          spDelta.textContent = String(delta);
+        } else {
+          spDelta.className = "delta-zero";
+          spDelta.textContent = "0";
+        }
+        tdDelta.appendChild(spDelta);
+        tr.appendChild(tdDelta);
+
+        tr.appendChild(makeCell(px > 0 ? "$" + px.toFixed(2) : "--", "num"));
+
+        var tdLim = document.createElement("td");
+        tdLim.className = "num";
+        if (px > 0 && r.ticker !== "VMFXX") {
+          var spLim = document.createElement("span");
+          spLim.className = "limit-green";
+          spLim.textContent = (px * 1.0025).toFixed(2);
+          var spSep = document.createTextNode(" / ");
+          var spCeil = document.createElement("span");
+          spCeil.className = "ceil-red";
+          spCeil.textContent = (px * 1.0150).toFixed(2);
+          tdLim.appendChild(spLim);
+          tdLim.appendChild(spSep);
+          tdLim.appendChild(spCeil);
+        } else {
+          tdLim.textContent = "--";
+        }
+        tr.appendChild(tdLim);
+        tbody.appendChild(tr);
+      });
+
+      tbl.appendChild(tbody);
+      card.appendChild(tbl);
+      container.appendChild(card);
+    });
+  }
+
+  async function refreshAll() {
+    var fhKey = localStorage.getItem("fh_key");
+    var tdKey = localStorage.getItem("td_key");
+    if (!fhKey && !tdKey) return setStatus("Enter Finnhub or Twelve Data key first.");
+    setStatus("Fetching live quotes & 200-DMA...");
+
+    var tickers = ["SPY", "QQQ", "SGOV"];
+    portfolio.forEach(function(p) {
+      if (p.ticker !== "VMFXX" && p.ticker !== "CASH" && tickers.indexOf(p.ticker) === -1) {
+        tickers.push(p.ticker);
+      }
+    });
+
+    var quotes = { VMFXX: 1.00 };
+    var fhPrefix = "https://" + "finnhub.io/api/v1/quote?symbol=";
+    var tdQPrefix = "https://" + "api.twelvedata.com/quote?symbol=";
+    var tdSmaUrl = "https://" + "api.twelvedata.com/sma?symbol=SPY&interval=1day&time_period=200&outputsize=1&apikey=";
+
+    for (var i = 0; i < tickers.length; i++) {
+      var sym = tickers[i];
+      var px = null;
+      if (fhKey) {
+        try {
+          var r = await fetch(fhPrefix + encodeURIComponent(sym) + "&token=" + fhKey);
+          var d = await r.json();
+          if (d && d.c > 0) px = d.c;
+        } catch (e) {}
+      }
+      if (!px && tdKey) {
+        try {
+          var r2 = await fetch(tdQPrefix + encodeURIComponent(sym) + "&apikey=" + tdKey);
+          var d2 = await r2.json();
+          if (d2 && d2.close) px = parseFloat(d2.close);
+        } catch (e) {}
+      }
+      if (px) quotes[sym] = px;
+    }
+
+    if (tdKey) {
+      try {
+        var r3 = await fetch(tdSmaUrl + tdKey);
+        var d3 = await r3.json();
+        if (d3 && d3.values && d3.values[0]) {
+          marketData.spySma200 = parseFloat(d3.values[0].sma);
+        }
+      } catch (e) {}
+    }
+
+    marketData.spyPrice = quotes.SPY || 0;
+    portfolio.forEach(function(row) {
+      if (quotes[row.ticker]) row.price = quotes[row.ticker];
+    });
+
+    evaluateGates();
+    renderAccounts();
+    setStatus("Quotes updated at " + new Date().toLocaleTimeString());
+  }
+
+  function connectGoogleSheets() {
+    var clientId = localStorage.getItem("gs_client");
+    if (!clientId) return setStatus("Enter Google OAuth Client ID first.");
+
+    if (googleAccessToken) {
+      return discoverAndLoadSheet();
+    }
+
+    var redir = getRedirectUri();
+    var scope = "https://" + "www.googleapis.com/auth/spreadsheets";
+    var authBase = "https://" + "accounts.google.com/o/oauth2/v2/auth";
+    var authUrl = authBase +
+      "?client_id=" + encodeURIComponent(clientId) +
+      "&redirect_uri=" + encodeURIComponent(redir) +
+      "&response_type=token" +
+      "&scope=" + encodeURIComponent(scope) +
+      "&include_granted_scopes=true" +
+      "&prompt=consent";
+
+    window.location.href = authUrl;
+  }
+
+  function checkOAuthReturn() {
+    if (window.location.hash && window.location.hash.indexOf("access_token=") !== -1) {
+      var params = new URLSearchParams(window.location.hash.substring(1));
+      var token = params.get("access_token");
+      if (token) {
+        googleAccessToken = token;
+        sessionStorage.setItem("gs_token", token);
+        history.replaceState(null, "", getRedirectUri());
+        setStatus("Google Authorized! Loading sheet...");
+        discoverAndLoadSheet();
+        return true;
+      }
+    }
+    return false;
+  }
+
+  async function discoverAndLoadSheet() {
+    var sheetId = extractCleanSheetId(localStorage.getItem("gs_id"));
+    if (!googleAccessToken || !sheetId) return setStatus("Missing Sheet ID or Token.");
+
+    var headers = { Authorization: "Bearer " + googleAccessToken, "Content-Type": "application/json" };
+    var baseUrl = "https://" + "sheets.googleapis.com/v4/spreadsheets/" + sheetId;
+
+    try {
+      var metaRes = await fetch(baseUrl + "?fields=properties.title,sheets.properties.title", { headers: headers });
+      var meta = await metaRes.json();
+
+      if (meta.error) {
+        if (meta.error.code === 401) {
+          googleAccessToken = null;
+          sessionStorage.removeItem("gs_token");
+          return setStatus("Session expired. Tap Sheet Sync again.");
+        }
+        return setStatus("Sheets Error (" + meta.error.code + "): " + meta.error.message);
+      }
+
+      var title = (meta.properties && meta.properties.title) ? meta.properties.title : "Sheet";
+      var tabNames = (meta.sheets || []).map(function(s) { return s.properties.title; });
+      var primaryTab = tabNames.indexOf("Holdings") !== -1 ? "Holdings" : (tabNames[0] || "Sheet1");
+
+      var requests = [];
+      if (tabNames.indexOf("AuditLog") === -1) {
+        requests.push({ addSheet: { properties: { title: "AuditLog" } } });
+      }
+      if (tabNames.indexOf("MarketHistory") === -1) {
+        requests.push({ addSheet: { properties: { title: "MarketHistory" } } });
+      }
+      if (requests.length > 0) {
+        await fetch(baseUrl + ":batchUpdate", {
+          method: "POST",
+          headers: headers,
+          body: JSON.stringify({ requests: requests })
+        });
+      }
+
+      var range = encodeURIComponent("'" + primaryTab + "'!A2:G50");
+      var valRes = await fetch(baseUrl + "/values/" + range, { headers: headers });
+      var data = await valRes.json();
+      if (data.error) {
+        return setStatus("Read Error (" + data.error.code + "): " + data.error.message);
+      }
+
+      if (data.values && data.values.length > 0) {
+        portfolio = data.values.map(function(r) {
+          return {
+            account: r[0] || "HAMTC",
+            ruleset: r[1] || "T3-Lite",
+            ticker: r[2] || "SGOV",
+            shares: parseFloat(r[3]) || 0,
+            cash: parseFloat(r[5]) || 0,
+            price: r[2] === "VMFXX" ? 1.00 : 0,
+            targetWt: 0.50
+          };
+        });
+        renderAccounts();
+        setStatus("Synced " + portfolio.length + " rows from [" + title + " -> " + primaryTab + "].");
+      } else {
+        setStatus("Connected to [" + title + " -> " + primaryTab + "], but A2:G50 is empty.");
+      }
+    } catch (e) {
+      setStatus("Fetch error: " + e.message);
+    }
+  }
+
+  async function logAllAudits() {
+    var sheetId = extractCleanSheetId(localStorage.getItem("gs_id"));
+    if (!googleAccessToken || !sheetId) return setStatus("Tap Sheet Sync first to connect.");
+
+    var now = new Date().toISOString();
+    var accounts = [];
+    portfolio.forEach(function(p) {
+      if (accounts.indexOf(p.account) === -1) accounts.push(p.account);
+    });
+
+    var rows = accounts.map(function(acct) {
+      var items = portfolio.filter(function(p) { return p.account === acct; });
+      var nav = items.reduce(function(s, r) { return s + (r.shares * (r.price || 0)) + (r.cash || 0); }, 0);
+      return [
+        now, acct, items[0].ruleset, marketData.regime,
+        "SPY:" + marketData.spyPrice + "|200D:" + marketData.spySma200,
+        "Auto", nav.toFixed(2), nav.toFixed(2), "0.00%", "", "", "v4.0", "Mobile HTML Sync"
+      ];
+    });
+
+    try {
+      var url = "https://" + "sheets.googleapis.com/v4/spreadsheets/" + sheetId + "/values/AuditLog!A:M:append?valueInputOption=USER_ENTERED";
+      var res = await fetch(url, {
+        method: "POST",
+        headers: { Authorization: "Bearer " + googleAccessToken, "Content-Type": "application/json" },
+        body: JSON.stringify({ values: rows })
+      });
+      var data = await res.json();
+      if (data.error) return setStatus("Save Error (" + data.error.code + "): " + data.error.message);
+      setStatus("Audit saved to AuditLog tab!");
+    } catch (e) {
+      setStatus("Save failed: " + e.message);
+    }
+  }
+
+  document.getElementById("cfg-finnhub").value = localStorage.getItem("fh_key") || "";
+  document.getElementById("cfg-twelve").value = localStorage.getItem("td_key") || "";
+  document.getElementById("cfg-sheetid").value = localStorage.getItem("gs_id") || "";
+  document.getElementById("cfg-clientid").value = localStorage.getItem("gs_client") || "";
+  document.getElementById("eval-date").textContent = new Date().toISOString().split("T")[0];
+
+  document.getElementById("btn-save-cfg").addEventListener("click", saveConfig);
+  document.getElementById("btn-copy-uri").addEventListener("click", copyRedirectUri);
+  document.getElementById("btn-quotes").addEventListener("click", refreshAll);
+  document.getElementById("btn-sync").addEventListener("click", connectGoogleSheets);
+  document.getElementById("btn-audit").addEventListener("click", logAllAudits);
+
+  renderAccounts();
+  if (!checkOAuthReturn()) {
+    setStatus("v4 Ready. Redirect URI: " + getRedirectUri());
+  }
+</script>
+</body>
+</html>
+
