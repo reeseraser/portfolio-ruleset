@@ -200,7 +200,6 @@ function renderAccounts() {
     container.appendChild(card);
   });
 }
-
 async function refreshAll() {
   var fhKey = localStorage.getItem("fh_key");
   var tdKey = localStorage.getItem("td_key");
@@ -214,8 +213,8 @@ async function refreshAll() {
   });
 
   var quotes = { VMFXX: 1.00 };
-  var fhUrl = "https://" + "finnhub.io/api/v1/quote?symbol=";
-  var tdUrl = "https://" + "https://twelvedata.com";
+  var fhUrl = "https://finnhub.io";
+  var tdUrl = "https://twelvedata.com";
 
   for (var i = 0; i < tickers.length; i++) {
     var sym = tickers[i], px = null;
@@ -244,7 +243,177 @@ async function refreshAll() {
     marketData.spySma200 = cached.spy200;
     trackingStats = cached.stats || {};
   } else if (tdKey) {
-    var smaBase = "https://" + "https://twelvedata.com" + tdKey;
+    var smaBase = "https://twelvedata.com" + tdKey;
     try {
       var r200 = await fetch(smaBase + "&symbol=SPY&time_period=200");
       var d200 = await r200.json();
+      if (d200 && d200.values && d200.values[0]) marketData.spySma200 = parseFloat(d200.values[0].sma);
+
+      var trackSyms = tickers.filter(function(t) { return t !== "SGOV" && t !== "VMFXX"; });
+      var batch = encodeURIComponent(trackSyms.join(","));
+      var r20 = await fetch(smaBase + "&symbol=" + batch + "&time_period=20");
+      var d20 = await r20.json();
+      var r50 = await fetch(smaBase + "&symbol=" + batch + "&time_period=50");
+      var d50 = await r50.json();
+
+      trackSyms.forEach(function(ts) {
+        var s20 = (d20 && d20.values && d20.values[0] && trackSyms.length === 1) ? parseFloat(d20.values[0].sma) : ((d20 && d20[ts] && d20[ts].values) ? parseFloat(d20[ts].values[0].sma) : null);
+        var s50 = (d50 && d50.values && d50.values[0] && trackSyms.length === 1) ? parseFloat(d50.values[0].sma) : ((d50 && d50[ts] && d50[ts].values) ? parseFloat(d50[ts].values[0].sma) : null);
+        trackingStats[ts] = { price: quotes[ts] || 0, sma20: s20, sma50: s50 };
+      });
+
+      if (marketData.spySma200) {
+        localStorage.setItem(todayKey, JSON.stringify({ spy200: marketData.spySma200, stats: trackingStats }));
+      }
+    } catch (e) {}
+  }
+
+  Object.keys(trackingStats).forEach(function(k) { if (quotes[k]) trackingStats[k].price = quotes[k]; });
+  marketData.spyPrice = quotes.SPY || 0;
+  portfolio.forEach(function(row) { if (quotes[row.ticker.toUpperCase()]) row.price = quotes[row.ticker.toUpperCase()]; });
+
+  evaluateGates();
+  renderTrackingPanel();
+  renderAccounts();
+  setStatus("Updated quotes + 20D/50D/200D SMAs at " + new Date().toLocaleTimeString());
+}
+
+function connectGoogleSheets() {
+  var clientId = localStorage.getItem("gs_client");
+  if (!clientId) return setStatus("Enter Google OAuth Client ID first.");
+  if (googleAccessToken) return loadHoldingsFromSheet();
+
+  var scope = "https://googleapis.com";
+  var authBase = "https://google.com";
+  window.location.href = authBase +
+    "?client_id=" + encodeURIComponent(clientId) +
+    "&redirect_uri=" + encodeURIComponent(getRedirectUri()) +
+    "&response_type=token" +
+    "&scope=" + encodeURIComponent(scope) +
+    "&include_granted_scopes=true" +
+    "&prompt=consent";
+}
+
+function checkOAuthReturn() {
+  if (window.location.hash && window.location.hash.indexOf("access_token=") !== -1) {
+    var params = new URLSearchParams(window.location.hash.substring(1));
+    var token = params.get("access_token");
+    if (token) {
+      googleAccessToken = token;
+      sessionStorage.setItem("gs_token", token);
+      history.replaceState(null, "", getRedirectUri());
+      setStatus("Google Authorized! Loading Holdings...");
+      loadHoldingsFromSheet();
+      return true;
+    }
+  }
+  return false;
+}
+
+async function loadHoldingsFromSheet() {
+  var sheetId = extractCleanSheetId(localStorage.getItem("gs_id"));
+  if (!googleAccessToken || !sheetId) return setStatus("Missing Sheet ID or Token.");
+  var headers = { Authorization: "Bearer " + googleAccessToken };
+  var baseUrl = "https://googleapis.com" + sheetId;
+
+  try {
+    var res = await fetch(baseUrl + "/values/Holdings!A2:G50", { headers: headers });
+    var data = await res.json();
+    if (data.error) {
+      if (data.error.code === 401) {
+        googleAccessToken = null;
+        sessionStorage.removeItem("gs_token");
+        return setStatus("Session expired. Tap Sync again.");
+      }
+      return setStatus("Sheets Error: " + data.error.message);
+    }
+    if (data.values && data.values.length > 0) {
+      portfolio = data.values.map(function(r) {
+        var acct = r[0] || "HAMTC";
+        var sym = (r[2] || "SGOV").toUpperCase();
+        return {
+          account: acct,
+          ruleset: enforceRulesetMapping(acct),
+          ticker: sym,
+          shares: parseFloat(r[3]) || 0,
+          avgCost: parseFloat(r[4]) || 0,
+          cash: parseFloat(r[5]) || 0,
+          price: sym === "VMFXX" ? 1.00 : 0,
+          targetWt: 0.25
+        };
+      });
+      applyDynamicWeights();
+      renderAccounts();
+      setStatus("Synced " + portfolio.length + " rows from Holdings.");
+    } else {
+      setStatus("Connected, but Holdings tab is empty.");
+    }
+  } catch (e) {
+    setStatus("Sync failed: " + e.message);
+  }
+}
+
+async function saveEverythingToSheet() {
+  var sheetId = extractCleanSheetId(localStorage.getItem("gs_id"));
+  if (!googleAccessToken || !sheetId) return setStatus("Tap Sync first to authorize Google Sheets.");
+
+  var headers = { Authorization: "Bearer " + googleAccessToken, "Content-Type": "application/json" };
+  var baseUrl = "https://googleapis.com" + sheetId;
+  var today = new Date().toISOString().split("T")[0];
+  var now = new Date().toISOString();
+
+  try {
+    var hRows = [["Account", "Ruleset", "Ticker", "Shares", "Avg_Cost", "Cash_Balance", "Last_Updated"]];
+    portfolio.forEach(function(p) {
+      hRows.push([p.account, enforceRulesetMapping(p.account), p.ticker, p.shares, p.avgCost || 0, p.cash || 0, today]);
+    });
+    await fetch(baseUrl + "/values/Holdings!A1:G50:clear", { method: "POST", headers: headers });
+    await fetch(baseUrl + "/values/Holdings!A1:G" + hRows.length + "?valueInputOption=USER_ENTERED", {
+      method: "PUT", headers: headers, body: JSON.stringify({ values: hRows })
+    });
+
+    var accounts = [];
+    portfolio.forEach(function(p) { if (accounts.indexOf(p.account) === -1) accounts.push(p.account); });
+    var aRows = accounts.map(function(acct) {
+      var items = portfolio.filter(function(p) { return p.account === acct; });
+      var nav = items.reduce(function(s, r) { return s + (r.shares * (r.price || 0)) + (r.cash || 0); }, 0);
+      return [now, acct, enforceRulesetMapping(acct), marketData.apexState, "SPY:" + marketData.spyPrice + "|200D:" + marketData.spySma200, "Auto", nav.toFixed(2), nav.toFixed(2), "0.00%", "", "", "v7.0", "Mobile Sync"];
+    });
+    await fetch(baseUrl + "/values/AuditLog!A:M:append?valueInputOption=USER_ENTERED", {
+      method: "POST", headers: headers, body: JSON.stringify({ values: aRows })
+    });
+
+    setStatus("Saved Holdings & AuditLog at " + new Date().toLocaleTimeString());
+  } catch (e) {
+    setStatus("Save error: " + e.message);
+  }
+}
+
+document.addEventListener("DOMContentLoaded", function() {
+  document.getElementById("cfg-finnhub").value = localStorage.getItem("fh_key") || "";
+  document.getElementById("cfg-twelve").value = localStorage.getItem("td_key") || "";
+  document.getElementById("cfg-sheetid").value = localStorage.getItem("gs_id") || "";
+  document.getElementById("cfg-clientid").value = localStorage.getItem("gs_client") || "";
+  document.getElementById("eval-date").textContent = new Date().toISOString().split("T")[0];
+
+  document.getElementById("btn-save-cfg").addEventListener("click", saveConfig);
+  document.getElementById("btn-copy-uri").addEventListener("click", function() {
+    navigator.clipboard.writeText(getRedirectUri());
+    setStatus("Copied Redirect URI: " + getRedirectUri());
+  });
+  document.getElementById("btn-quotes").addEventListener("click", refreshAll);
+  document.getElementById("btn-edit").addEventListener("click", function() {
+    editMode = !editMode;
+    this.textContent = editMode ? "✓ Done" : "✎ Edit";
+    renderAccounts();
+  });
+  document.getElementById("btn-eval").addEventListener("click", runRulesetEvaluation);
+  document.getElementById("btn-sync").addEventListener("click", connectGoogleSheets);
+  document.getElementById("btn-save-all").addEventListener("click", saveEverythingToSheet);
+
+  applyDynamicWeights();
+  renderAccounts();
+  if (!checkOAuthReturn()) {
+    setStatus("Ready (4-File Modular v7).");
+  }
+});
