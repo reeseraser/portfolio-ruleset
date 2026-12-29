@@ -213,8 +213,9 @@ async function refreshAll() {
   });
 
   var quotes = { VMFXX: 1.00 };
-  var fhUrl = "https://finnhub.io";
-  var tdUrl = "https://twelvedata.com";
+  var fhUrl = "https://" + "finnhub.io/api/v1/quote?symbol=";
+  var tdUrl = "https://" + "https://twelvedata.com";
+  var smaBase = "https://" + "https://twelvedata.com" + tdKey;
 
   for (var i = 0; i < tickers.length; i++) {
     var sym = tickers[i], px = null;
