@@ -84,12 +84,25 @@
     <span id="spy-badge">SPY: -- | 200D: --</span>
   </div>
 
+    <div class="toolbar" style="grid-template-columns: repeat(5, 1fr);">
+    <button type="button" class="primary" id="btn-quotes">↻ Quotes</button>
+    <button type="button" id="btn-edit">✎ Edit</button>
+    <button type="button" style="background:#9e6a03;border-color:#d29922;color:#fff;" id="btn-eval">⚡ Eval</button>
+    <button type="button" id="btn-sync">🔗 Sync</button>
+    <button type="button" class="success" id="btn-save-all">💾 Save</button>
+  </div>
+  <div id="eval-box" style="display:none; background:#161b22; border:1px solid #d29922; border-radius:8px; padding:12px; margin-bottom:12px; font-size:15px; line-height:1.5;"></div>
+
+</div>
+
   <div class="toolbar">
     <button type="button" class="primary" id="btn-quotes">↻ Quotes</button>
     <button type="button" id="btn-edit">✎ Edit</button>
     <button type="button" id="btn-sync">🔗 Sync</button>
     <button type="button" class="success" id="btn-save-all">💾 Save</button>
   </div>
+
+  <div id="eval-box" style="display:none; background:#161b22; border:1px solid #d29922; border-radius:8px; padding:12px; margin-bottom:12px; font-size:15px; line-height:1.5;"></div>
 
   <div id="accounts-container"></div>
 
@@ -925,5 +938,162 @@
     setStatus("v6 Ready. Tap ✎ Edit to modify symbols/shares/cash, then 💾 Save.");
   }
 </script>
+  <script>
+(function() {
+  var oldQ = document.getElementById("btn-quotes");
+  if (oldQ) {
+    var newQ = oldQ.cloneNode(true);
+    oldQ.parentNode.replaceChild(newQ, oldQ);
+    newQ.addEventListener("click", async function() {
+      var fhKey = localStorage.getItem("fh_key") || localStorage.getItem("fh");
+      var tdKey = localStorage.getItem("td_key") || localStorage.getItem("td");
+      if (!fhKey && !tdKey) return setStatus("Enter Finnhub or Twelve Data key first.");
+      setStatus("Fetching live quotes & cached/batched 20D/50D SMAs...");
+
+      var tickers = ["SPY", "QQQ", "SGOV", "GLD", "DBMF"];
+      portfolio.forEach(function(p) {
+        var sym = p.ticker.toUpperCase();
+        if (sym && sym !== "NEW" && sym !== "VMFXX" && sym !== "CASH" && tickers.indexOf(sym) === -1) tickers.push(sym);
+      });
+
+      var quotes = { VMFXX: 1.00 };
+      var fhUrl = "https://" + "finnhub.io/api/v1/quote?symbol=";
+      var tdUrl = "https://" + "https://twelvedata.com";
+
+      for (var i = 0; i < tickers.length; i++) {
+        var sym = tickers[i], px = null;
+        if (fhKey) {
+          try {
+            var r = await fetch(fhUrl + encodeURIComponent(sym) + "&token=" + fhKey);
+            var d = await r.json();
+            if (d && d.c > 0) px = d.c;
+          } catch (e) {}
+        }
+        if (!px && tdKey) {
+          try {
+            var r2 = await fetch(tdUrl + encodeURIComponent(sym) + "&apikey=" + tdKey);
+            var d2 = await r2.json();
+            if (d2 && d2.close) px = parseFloat(d2.close);
+          } catch (e) {}
+        }
+        if (px) quotes[sym] = px;
+      }
+
+      var todayKey = "sma_cache_" + new Date().toISOString().split("T")[0];
+      var cached = null;
+      try { cached = JSON.parse(localStorage.getItem(todayKey)); } catch (e) {}
+
+      if (cached && cached.spy200) {
+        marketData.spySma200 = cached.spy200;
+        window.trackingStats = cached.stats || {};
+      } else if (tdKey) {
+        var smaBase = "https://" + "https://twelvedata.com" + tdKey;
+        try {
+          var r200 = await fetch(smaBase + "&symbol=SPY&time_period=200");
+          var d200 = await r200.json();
+          if (d200 && d200.values && d200.values[0]) marketData.spySma200 = parseFloat(d200.values[0].sma);
+
+          var trackSyms = tickers.filter(function(t) { return t !== "SGOV" && t !== "VMFXX"; });
+          var batch = encodeURIComponent(trackSyms.join(","));
+
+          var r20 = await fetch(smaBase + "&symbol=" + batch + "&time_period=20");
+          var d20 = await r20.json();
+          var r50 = await fetch(smaBase + "&symbol=" + batch + "&time_period=50");
+          var d50 = await r50.json();
+
+          window.trackingStats = window.trackingStats || {};
+          trackSyms.forEach(function(ts) {
+            var s20 = (d20 && d20.values && d20.values[0] && trackSyms.length === 1) ? parseFloat(d20.values[0].sma) : ((d20 && d20[ts] && d20[ts].values) ? parseFloat(d20[ts].values[0].sma) : null);
+            var s50 = (d50 && d50.values && d50.values[0] && trackSyms.length === 1) ? parseFloat(d50.values[0].sma) : ((d50 && d50[ts] && d50[ts].values) ? parseFloat(d50[ts].values[0].sma) : null);
+            window.trackingStats[ts] = { price: quotes[ts] || 0, sma20: s20, sma50: s50 };
+          });
+
+          if (marketData.spySma200) {
+            localStorage.setItem(todayKey, JSON.stringify({ spy200: marketData.spySma200, stats: window.trackingStats }));
+          }
+        } catch (e) {}
+      }
+
+      Object.keys(window.trackingStats || {}).forEach(function(k) { if (quotes[k]) window.trackingStats[k].price = quotes[k]; });
+      marketData.spyPrice = quotes.SPY || 0;
+      portfolio.forEach(function(row) { if (quotes[row.ticker.toUpperCase()]) row.price = quotes[row.ticker.toUpperCase()]; });
+
+      if (typeof evaluateGates === "function") evaluateGates();
+      if (typeof renderAccounts === "function") renderAccounts();
+
+      var list = document.getElementById("ticker-tracking-list");
+      if (list && window.trackingStats) {
+        list.textContent = "";
+        Object.keys(window.trackingStats).forEach(function(sym) {
+          var st = window.trackingStats[sym];
+          var row = document.createElement("div");
+          row.className = "gate-row";
+          var left = document.createElement("span");
+          left.textContent = sym + " | 20D: $" + (st.sma20 ? st.sma20.toFixed(2) : "--") + " | 50D: $" + (st.sma50 ? st.sma50.toFixed(2) : "--");
+          var right = document.createElement("span");
+          var ok20 = st.price && st.sma20 && st.price >= st.sma20;
+          var ok50 = st.price && st.sma50 && st.price >= st.sma50;
+          right.className = (ok20 && ok50) ? "badge-ok" : "badge-trip";
+          right.textContent = (ok20 && ok50) ? "ABOVE 20/50D" : (ok20 ? "ABOVE 20D" : "BELOW SMA");
+          row.appendChild(left);
+          row.appendChild(right);
+          list.appendChild(row);
+        });
+      }
+      setStatus("Updated quotes + 20D/50D/200D SMAs at " + new Date().toLocaleTimeString());
+    });
+  }
+
+  var evalBtn = document.getElementById("btn-eval");
+  if (evalBtn) {
+    evalBtn.addEventListener("click", function() {
+      if (typeof applyDynamicWeights === "function") applyDynamicWeights();
+      if (typeof renderAccounts === "function") renderAccounts();
+      var box = document.getElementById("eval-box");
+      box.style.display = "block";
+      box.textContent = "";
+
+      var hdr = document.createElement("div");
+      hdr.style.fontWeight = "700";
+      hdr.style.color = "#39c5cf";
+      hdr.style.marginBottom = "6px";
+      hdr.textContent = "⚡ AUDIT VERDICT (" + (marketData.apexState || marketData.regime || "ACTIVE") + ")";
+      box.appendChild(hdr);
+
+      var accounts = [];
+      portfolio.forEach(function(p) { if (accounts.indexOf(p.account) === -1) accounts.push(p.account); });
+
+      accounts.forEach(function(acct) {
+        var rows = portfolio.filter(function(p) { return p.account === acct; });
+        var rs = (typeof enforceRulesetMapping === "function") ? enforceRulesetMapping(acct) : rows[0].ruleset;
+        var nav = rows.reduce(function(s, r) { return s + (r.shares * (r.price || 0)) + (r.cash || 0); }, 0);
+        var tickets = [];
+
+        rows.forEach(function(r) {
+          var px = r.price || 0;
+          var st = (window.trackingStats && window.trackingStats[r.ticker]) ? window.trackingStats[r.ticker] : {};
+          var trendBreak = (st.sma20 && px > 0 && px < st.sma20 && r.ticker !== "SGOV" && r.ticker !== "VMFXX");
+          var tgtShs = px > 0 ? Math.round((nav * (r.targetWt || 0)) / px) : r.shares;
+          var delta = px > 0 ? (tgtShs - r.shares) : 0;
+
+          if (trendBreak && r.shares > 0) {
+            tickets.push(r.ticker + ": EXIT (-" + r.shares + " shs, <20D SMA)");
+          } else if (delta !== 0) {
+            tickets.push(r.ticker + ": " + (delta > 0 ? "+" + delta : delta) + " shs @ lim $" + (px * 1.0025).toFixed(2));
+          }
+        });
+
+        var line = document.createElement("div");
+        line.style.marginBottom = "6px";
+        line.textContent = "• " + acct + " (" + rs + "): " + (tickets.length ? tickets.join(" | ") : "IN SPEC (0 trades needed)");
+        box.appendChild(line);
+      });
+
+      setStatus("Ruleset evaluation complete at " + new Date().toLocaleTimeString());
+    });
+  }
+})();
+</script>
+
 </body>
 </html>
