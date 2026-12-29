@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portfolio Ruleset Engine</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="posture-bar" role="region" aria-label="Macro Posture">
+    <div class="p-box" id="p-100">100/0</div>
+    <div class="p-box" id="p-75">75/25</div>
+    <div class="p-box active-bear" id="p-50">50/50</div>
+    <div class="p-box" id="p-25">25/75</div>
+    <div class="p-box" id="p-0">0/100</div>
+  </div>
+
+  <div class="top-meta">
+    <span>AS OF: <span id="eval-date" class="date-cyan">--</span></span>
+    <span id="spy-badge">SPY: -- | 200D: --</span>
+  </div>
+
+  <div class="toolbar" role="toolbar" aria-label="Portfolio Actions">
+    <button type="button" class="primary" id="btn-quotes">↻ Quotes</button>
+    <button type="button" id="btn-edit">✎ Edit</button>
+    <button type="button" class="warn" id="btn-eval">⚡ Eval</button>
+    <button type="button" id="btn-sync">🔗 Sync</button>
+    <button type="button" class="success" id="btn-save-all">💾 Save</button>
+  </div>
+
+  <div id="eval-box" class="eval-panel" style="display:none;"></div>
+
+  <div id="accounts-container"></div>
+
+  <details id="details-gates">
+    <summary>
+      <span>🛡️ Gates &amp; 20D/50D SMA Tracking</span>
+      <span class="badge-muted" id="track-badge">DETAILS</span>
+    </summary>
+    <div class="gate-list" id="gate-list">
+      <div class="gate-row"><span>SPY &gt; 200-DMA (+1.5% Bull)</span><span id="g-bull" class="badge-muted">--</span></div>
+      <div class="gate-row"><span>SPY &lt; 200-DMA (-1.5% Bear)</span><span id="g-bear" class="badge-muted">--</span></div>
+      <div class="gate-row"><span>SPY ±1.5% Caution Band</span><span id="g-buf" class="badge-muted">--</span></div>
+      <div class="gate-row"><span>Mid-Week -3.0% Breaker</span><span id="g-cb3" class="badge-muted">--</span></div>
+      <div class="gate-row"><span>Deep-Bear -10.0% Breaker</span><span id="g-cb10" class="badge-muted">--</span></div>
+      <div class="gate-row"><span>APEX-Lite v2.3 Freeze (thru 2027-03-28)</span><span class="badge-ok">LOCKED</span></div>
+      <div class="gate-row"><span>T+1 Limit (+0.25%) / Gap-Skip (+1.50%)</span><span class="badge-ok">ACTIVE</span></div>
+    </div>
+    <div class="gate-list" id="ticker-tracking-list">
+      <div class="gate-row"><span class="badge-muted">Tap ↻ Quotes to load 20D &amp; 50D SMA tracking...</span></div>
+    </div>
+  </details>
+
+  <details id="details-config">
+    <summary>
+      <span>⚙️ API Keys &amp; Spreadsheet Config</span>
+      <span class="badge-muted">LOCAL</span>
+    </summary>
+    <div class="field">
+      <label for="cfg-finnhub">Finnhub API Key</label>
+      <input type="password" id="cfg-finnhub" placeholder="Enter Finnhub API key" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="cfg-twelve">Twelve Data API Key</label>
+      <input type="password" id="cfg-twelve" placeholder="Enter Twelve Data API key" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="cfg-sheetid">Google Spreadsheet URL or ID</label>
+      <input type="text" id="cfg-sheetid" placeholder="Paste Portfolio Ruleset Master URL or ID" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="cfg-clientid">Google Cloud OAuth Client ID</label>
+      <input type="text" id="cfg-clientid" placeholder="123456789-abc.apps.googleusercontent.com" autocomplete="off">
+    </div>
+    <div class="config-actions">
+      <button type="button" class="primary" id="btn-save-cfg">Save Keys</button>
+      <button type="button" id="btn-copy-uri">Copy Redirect URI</button>
+    </div>
+  </details>
+
+  <div id="status-bar" role="status" aria-live="polite">Ready.</div>
+
+  <script src="rules.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
