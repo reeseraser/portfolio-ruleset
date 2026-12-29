@@ -47,7 +47,7 @@
   .field { margin-top: 8px; }
   .field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px; }
   .field input { width: 100%; background: #0d1117; border: 1px solid var(--border); color: var(--text); padding: 8px; border-radius: 5px; font-size: 12px; font-family: monospace; }
-  #status-bar { font-size: 11px; color: var(--amber, #d29922); text-align: center; margin-top: 8px; line-height: 1.4; }
+  #status-bar { font-size: 12px; color: #d29922; text-align: center; margin-top: 8px; font-weight: 600; }
 </style>
 </head>
 <body>
@@ -66,9 +66,9 @@
   </div>
 
   <div class="toolbar">
-    <button class="primary" onclick="refreshAll()">↻ Live Quotes</button>
-    <button onclick="connectGoogleSheets()">🔗 Sheet Sync</button>
-    <button class="success" onclick="logAllAudits()">💾 Save Audit</button>
+    <button type="button" class="primary" id="btn-quotes">↻ Live Quotes</button>
+    <button type="button" id="btn-sync">🔗 Sheet Sync</button>
+    <button type="button" class="success" id="btn-audit">💾 Save Audit</button>
   </div>
 
   <div id="accounts-container"></div>
@@ -86,14 +86,14 @@
     </div>
   </details>
 
-  <details>
+  <details open>
     <summary><span>⚙️ API Keys & Spreadsheet Config</span><span>LOCAL</span></summary>
     <div class="field"><label>Finnhub API Key</label><input type="password" id="cfg-finnhub"></div>
     <div class="field"><label>Twelve Data API Key</label><input type="password" id="cfg-twelve"></div>
     <div class="field"><label>Google Spreadsheet ID</label><input type="text" id="cfg-sheetid"></div>
     <div class="field"><label>Google Cloud OAuth Client ID</label><input type="text" id="cfg-clientid"></div>
     <div style="margin-top:8px;">
-      <button class="primary" style="width:100%;" onclick="saveConfig()">Save Keys to Phone</button>
+      <button type="button" class="primary" style="width:100%;" id="btn-save-cfg">Save Keys to Phone</button>
     </div>
   </details>
 
@@ -110,31 +110,26 @@
   let marketData = { spyPrice: 0, spySma200: 0, regime: 'BEAR_50' };
   let googleAccessToken = null;
 
-  window.onload = function() {
-    document.getElementById('cfg-finnhub').value = localStorage.getItem('fh_key') || '';
-    document.getElementById('cfg-twelve').value = localStorage.getItem('td_key') || '';
-    document.getElementById('cfg-sheetid').value = localStorage.getItem('gs_id') || '';
-    document.getElementById('cfg-clientid').value = localStorage.getItem('gs_client') || '';
-    document.getElementById('eval-date').textContent = new Date().toISOString().split('T')[0];
-    renderAccounts();
-  };
-
-  function saveConfig() {
-    localStorage.setItem('fh_key', document.getElementById('cfg-finnhub').value.trim());
-    localStorage.setItem('td_key', document.getElementById('cfg-twelve').value.trim());
-    localStorage.setItem('gs_id', document.getElementById('cfg-sheetid').value.trim());
-    localStorage.setItem('gs_client', document.getElementById('cfg-clientid').value.trim());
-    setStatus('Keys saved to phone.');
-  }
-
   function setStatus(msg) {
     document.getElementById('status-bar').textContent = msg;
+  }
+
+  function saveConfig() {
+    try {
+      localStorage.setItem('fh_key', document.getElementById('cfg-finnhub').value.trim());
+      localStorage.setItem('td_key', document.getElementById('cfg-twelve').value.trim());
+      localStorage.setItem('gs_id', document.getElementById('cfg-sheetid').value.trim());
+      localStorage.setItem('gs_client', document.getElementById('cfg-clientid').value.trim());
+      setStatus('Keys saved to phone at ' + new Date().toLocaleTimeString());
+    } catch (e) {
+      setStatus('Storage error: ' + e.message);
+    }
   }
 
   async function refreshAll() {
     const fhKey = localStorage.getItem('fh_key');
     const tdKey = localStorage.getItem('td_key');
-    if (!fhKey && !tdKey) return setStatus('Enter Finnhub or Twelve Data key in Settings.');
+    if (!fhKey && !tdKey) return setStatus('Enter Finnhub or Twelve Data key first.');
     setStatus('Fetching live quotes & 200-DMA...');
 
     const tickers = [...new Set(portfolio.map(p => p.ticker).concat(['SPY', 'QQQ', 'SGOV']))].filter(t => t !== 'VMFXX' && t !== 'CASH');
@@ -171,7 +166,13 @@
     portfolio.forEach(row => { if (quotes[row.ticker]) row.price = quotes[row.ticker]; });
     evaluateGates();
     renderAccounts();
-    setStatus('Updated at ' + new Date().toLocaleTimeString());
+    setStatus('Quotes updated at ' + new Date().toLocaleTimeString());
   }
 
   function evaluateGates() {
+    const spy = marketData.spyPrice, sma = marketData.spySma200;
+    if (!spy || !sma) return;
+    const diff = ((spy - sma) / sma) * 100;
+    document.getElementById('spy-badge').textContent = 'SPY: $' + spy.toFixed(2) + ' | 200D: $' + sma.toFixed(2) + ' (' + (diff >= 0 ? '+' : '') + diff.toFixed(2) + '%)';
+
+    const isBull = diff > 1.5, isBear = diff < -1.5, isCb3 = diff < -3.0, isCb10 = diff < -10.0;
