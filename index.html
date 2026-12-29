@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Portfolio Ruleset Engine</title>
+<script src="https://google.com" async defer></script>
+<style>
+  :root {
+    --bg: #0d1117; --card: #161b22; --border: #30363d; --text: #e6edf3;
+    --muted: #8b949e; --green: #3fb950; --red: #f85149; --cyan: #39c5cf; --btn: #21262d;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding: 10px; max-width: 480px; margin: 0 auto; font-size: 14px; }
+  .posture-bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 6px; margin-bottom: 10px; text-align: center; font-size: 11px; font-weight: 700; }
+  .p-box { padding: 6px 2px; border-radius: 5px; background: #0d1117; color: var(--muted); border: 1px solid transparent; }
+  .p-box.active-bull { background: rgba(248, 81, 73, 0.15); color: var(--red); border-color: var(--red); }
+  .p-box.active-bear { background: rgba(57, 197, 207, 0.15); color: var(--cyan); border-color: var(--cyan); }
+  .top-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 12px; color: var(--muted); }
+  .date-cyan { color: var(--cyan); font-weight: 700; }
+  .date-red { color: var(--red); font-weight: 700; }
+  .toolbar { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 12px; }
+  button { background: var(--btn); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 9px 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
+  button.primary { background: #1f6feb; border-color: #388bfd; color: #fff; }
+  button.success { background: #238636; border-color: #2ea043; color: #fff; }
+  .acct-card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px; margin-bottom: 10px; }
+  .acct-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+  .acct-title { font-weight: 700; font-size: 15px; }
+  .acct-nav { font-family: monospace; font-size: 14px; font-weight: 700; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th { text-align: left; color: var(--muted); font-weight: 600; padding: 4px 2px; border-bottom: 1px solid var(--border); }
+  td { padding: 6px 2px; border-bottom: 1px solid #21262d; font-family: monospace; }
+  td.ticker { font-weight: 700; font-family: sans-serif; }
+  .num { text-align: right; }
+  .delta-pos { color: var(--green); font-weight: 700; }
+  .delta-neg { color: var(--red); font-weight: 700; }
+  .delta-zero { color: var(--cyan); font-weight: 700; }
+  .limit-green { color: var(--green); font-size: 11px; }
+  .ceil-red { color: var(--red); font-size: 11px; }
+  details { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px; margin-bottom: 10px; }
+  summary { font-weight: 700; font-size: 13px; cursor: pointer; list-style: none; display: flex; justify-content: space-between; }
+  summary::-webkit-details-marker { display: none; }
+  .gate-list { margin-top: 8px; border-top: 1px solid var(--border); padding-top: 6px; }
+  .gate-row { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid #21262d; font-size: 12px; }
+  .badge-ok { color: var(--green); font-weight: 700; }
+  .badge-trip { color: var(--red); font-weight: 700; }
+  .field { margin-top: 8px; }
+  .field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+  .field input { width: 100%; background: #0d1117; border: 1px solid var(--border); color: var(--text); padding: 8px; border-radius: 5px; font-size: 12px; font-family: monospace; }
+  #status-bar { font-size: 11px; color: var(--amber, #d29922); text-align: center; margin-top: 8px; line-height: 1.4; }
+</style>
+</head>
+<body>
+
+  <div class="posture-bar">
+    <div class="p-box" id="p-100">⚪ 100/0</div>
+    <div class="p-box" id="p-75">⚪ 75/25</div>
+    <div class="p-box active-bear" id="p-50">🟩 50/50</div>
+    <div class="p-box" id="p-25">⚪ 25/75</div>
+    <div class="p-box" id="p-0">⚪ 0/100</div>
+  </div>
+
+  <div class="top-meta">
+    <span>AS OF: <span id="eval-date" class="date-cyan">--</span></span>
+    <span id="spy-badge">SPY: -- | 200D: --</span>
+  </div>
+
+  <div class="toolbar">
+    <button class="primary" onclick="refreshAll()">↻ Live Quotes</button>
+    <button onclick="connectGoogleSheets()">🔗 Sheet Sync</button>
+    <button class="success" onclick="logAllAudits()">💾 Save Audit</button>
+  </div>
+
+  <div id="accounts-container"></div>
+
+  <details>
+    <summary><span>🛡️ Ruleset Gates & Circuit Breakers</span><span>DETAILS</span></summary>
+    <div class="gate-list">
+      <div class="gate-row"><span>SPY > 200-DMA (+1.5% Bull Gate)</span><span id="g-bull">--</span></div>
+      <div class="gate-row"><span>SPY < 200-DMA (-1.5% Bear Gate)</span><span id="g-bear">--</span></div>
+      <div class="gate-row"><span>SPY ±1.5% Hysteresis Buffer Band</span><span id="g-buf">--</span></div>
+      <div class="gate-row"><span>Mid-Week -3.0% Circuit Breaker</span><span id="g-cb3">--</span></div>
+      <div class="gate-row"><span>Deep-Bear -10.0% Circuit Breaker</span><span id="g-cb10">--</span></div>
+      <div class="gate-row"><span>T+1 Staggered Limit Guard (+0.25%)</span><span class="badge-ok">ACTIVE</span></div>
+      <div class="gate-row"><span>Gap-Skip Entry Ceiling (+1.50%)</span><span class="badge-ok">ACTIVE</span></div>
+    </div>
+  </details>
+
+  <details>
+    <summary><span>⚙️ API Keys & Spreadsheet Config</span><span>LOCAL</span></summary>
+    <div class="field"><label>Finnhub API Key</label><input type="password" id="cfg-finnhub"></div>
+    <div class="field"><label>Twelve Data API Key</label><input type="password" id="cfg-twelve"></div>
+    <div class="field"><label>Google Spreadsheet ID</label><input type="text" id="cfg-sheetid"></div>
+    <div class="field"><label>Google Cloud OAuth Client ID</label><input type="text" id="cfg-clientid"></div>
+    <div style="margin-top:8px;">
+      <button class="primary" style="width:100%;" onclick="saveConfig()">Save Keys to Phone</button>
+    </div>
+  </details>
+
+  <div id="status-bar">Ready.</div>
+
+<script>
+  let portfolio = [
+    { account: 'HAMTC', ruleset: 'T3-Lite', ticker: 'QQQ', shares: 29, cash: 92484.77, price: 0, targetWt: 0.125 },
+    { account: 'HAMTC', ruleset: 'T3-Lite', ticker: 'SPY', shares: 75, cash: 0, price: 0, targetWt: 0.375 },
+    { account: 'HAMTC', ruleset: 'T3-Lite', ticker: 'SGOV', shares: 900, cash: 0, price: 0, targetWt: 0.500 },
+    { account: 'Roth_IRA', ruleset: 'S2-Core', ticker: 'VMFXX', shares: 0, cash: 29641.83, price: 1.00, targetWt: 1.000 },
+    { account: 'OE', ruleset: 'T3-Lite', ticker: 'SGOV', shares: 0, cash: 50000.00, price: 0, targetWt: 0.500 }
+  ];
+  let marketData = { spyPrice: 0, spySma200: 0, regime: 'BEAR_50' };
+  let googleAccessToken = null;
+
+  window.onload = function() {
+    document.getElementById('cfg-finnhub').value = localStorage.getItem('fh_key') || '';
+    document.getElementById('cfg-twelve').value = localStorage.getItem('td_key') || '';
+    document.getElementById('cfg-sheetid').value = localStorage.getItem('gs_id') || '';
+    document.getElementById('cfg-clientid').value = localStorage.getItem('gs_client') || '';
+    document.getElementById('eval-date').textContent = new Date().toISOString().split('T')[0];
+    renderAccounts();
+  };
+
+  function saveConfig() {
+    localStorage.setItem('fh_key', document.getElementById('cfg-finnhub').value.trim());
+    localStorage.setItem('td_key', document.getElementById('cfg-twelve').value.trim());
+    localStorage.setItem('gs_id', document.getElementById('cfg-sheetid').value.trim());
+    localStorage.setItem('gs_client', document.getElementById('cfg-clientid').value.trim());
+    setStatus('Keys saved to phone.');
+  }
+
+  function setStatus(msg) {
+    document.getElementById('status-bar').textContent = msg;
+  }
+
+  async function refreshAll() {
+    const fhKey = localStorage.getItem('fh_key');
+    const tdKey = localStorage.getItem('td_key');
+    if (!fhKey && !tdKey) return setStatus('Enter Finnhub or Twelve Data key in Settings.');
+    setStatus('Fetching live quotes & 200-DMA...');
+
+    const tickers = [...new Set(portfolio.map(p => p.ticker).concat(['SPY', 'QQQ', 'SGOV']))].filter(t => t !== 'VMFXX' && t !== 'CASH');
+    const quotes = { 'VMFXX': 1.00 };
+
+    for (const sym of tickers) {
+      let px = null;
+      if (fhKey) {
+        try {
+          const r = await fetch('https://finnhub.io' + encodeURIComponent(sym) + '&token=' + fhKey);
+          const d = await r.json();
+          if (d && d.c > 0) px = d.c;
+        } catch (e) {}
+      }
+      if (!px && tdKey) {
+        try {
+          const r = await fetch('https://twelvedata.com' + encodeURIComponent(sym) + '&apikey=' + tdKey);
+          const d = await r.json();
+          if (d && d.close) px = parseFloat(d.close);
+        } catch (e) {}
+      }
+      if (px) quotes[sym] = px;
+    }
+
+    if (tdKey) {
+      try {
+        const r = await fetch('https://twelvedata.com' + tdKey);
+        const d = await r.json();
+        if (d && d.values && d.values[0]) marketData.spySma200 = parseFloat(d.values[0].sma);
+      } catch (e) {}
+    }
+
+    marketData.spyPrice = quotes['SPY'] || 0;
+    portfolio.forEach(row => { if (quotes[row.ticker]) row.price = quotes[row.ticker]; });
+    evaluateGates();
+    renderAccounts();
+    setStatus('Updated at ' + new Date().toLocaleTimeString());
+  }
+
+  function evaluateGates() {
