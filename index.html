@@ -20,7 +20,7 @@
   .date-cyan { color: var(--cyan); font-weight: 700; }
   .date-red { color: var(--red); font-weight: 700; }
   .toolbar { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 12px; }
-  button { background: var(--btn); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 9px 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
+  button { background: var(--btn); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 10px 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
   button.primary { background: #1f6feb; border-color: #388bfd; color: #fff; }
   button.success { background: #238636; border-color: #2ea043; color: #fff; }
   .acct-card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px; margin-bottom: 10px; }
@@ -74,10 +74,10 @@
   <div id="accounts-container"></div>
 
   <details>
-    <summary><span>🛡️ Ruleset Gates & Circuit Breakers</span><span>DETAILS</span></summary>
+    <summary><span>🛡️ Ruleset Gates &amp; Circuit Breakers</span><span>DETAILS</span></summary>
     <div class="gate-list">
-      <div class="gate-row"><span>SPY > 200-DMA (+1.5% Bull Gate)</span><span id="g-bull">--</span></div>
-      <div class="gate-row"><span>SPY < 200-DMA (-1.5% Bear Gate)</span><span id="g-bear">--</span></div>
+      <div class="gate-row"><span>SPY &gt; 200-DMA (+1.5% Bull Gate)</span><span id="g-bull">--</span></div>
+      <div class="gate-row"><span>SPY &lt; 200-DMA (-1.5% Bear Gate)</span><span id="g-bear">--</span></div>
       <div class="gate-row"><span>SPY ±1.5% Hysteresis Buffer Band</span><span id="g-buf">--</span></div>
       <div class="gate-row"><span>Mid-Week -3.0% Circuit Breaker</span><span id="g-cb3">--</span></div>
       <div class="gate-row"><span>Deep-Bear -10.0% Circuit Breaker</span><span id="g-cb10">--</span></div>
@@ -87,7 +87,7 @@
   </details>
 
   <details open>
-    <summary><span>⚙️ API Keys & Spreadsheet Config</span><span>LOCAL</span></summary>
+    <summary><span>⚙️ API Keys &amp; Spreadsheet Config</span><span>LOCAL</span></summary>
     <div class="field"><label>Finnhub API Key</label><input type="password" id="cfg-finnhub"></div>
     <div class="field"><label>Twelve Data API Key</label><input type="password" id="cfg-twelve"></div>
     <div class="field"><label>Google Spreadsheet ID</label><input type="text" id="cfg-sheetid"></div>
@@ -100,79 +100,84 @@
   <div id="status-bar">Ready.</div>
 
 <script>
+  const FH_BASE = "https://finnhub.io";
+  const TD_QUOTE = "https://twelvedata.com";
+  const TD_SMA = "https://twelvedata.com";
+  const GS_SCOPE = "https://googleapis.com";
+  const GS_API = "https://googleapis.com";
+
   let portfolio = [
-    { account: 'HAMTC', ruleset: 'T3-Lite', ticker: 'QQQ', shares: 29, cash: 92484.77, price: 0, targetWt: 0.125 },
-    { account: 'HAMTC', ruleset: 'T3-Lite', ticker: 'SPY', shares: 75, cash: 0, price: 0, targetWt: 0.375 },
-    { account: 'HAMTC', ruleset: 'T3-Lite', ticker: 'SGOV', shares: 900, cash: 0, price: 0, targetWt: 0.500 },
-    { account: 'Roth_IRA', ruleset: 'S2-Core', ticker: 'VMFXX', shares: 0, cash: 29641.83, price: 1.00, targetWt: 1.000 },
-    { account: 'OE', ruleset: 'T3-Lite', ticker: 'SGOV', shares: 0, cash: 50000.00, price: 0, targetWt: 0.500 }
+    { account: "HAMTC", ruleset: "T3-Lite", ticker: "QQQ", shares: 29, cash: 92484.77, price: 0, targetWt: 0.125 },
+    { account: "HAMTC", ruleset: "T3-Lite", ticker: "SPY", shares: 75, cash: 0, price: 0, targetWt: 0.375 },
+    { account: "HAMTC", ruleset: "T3-Lite", ticker: "SGOV", shares: 900, cash: 0, price: 0, targetWt: 0.500 },
+    { account: "Roth_IRA", ruleset: "S2-Core", ticker: "VMFXX", shares: 0, cash: 29641.83, price: 1.00, targetWt: 1.000 },
+    { account: "OE", ruleset: "T3-Lite", ticker: "SGOV", shares: 0, cash: 50000.00, price: 0, targetWt: 0.500 }
   ];
-  let marketData = { spyPrice: 0, spySma200: 0, regime: 'BEAR_50' };
+  let marketData = { spyPrice: 0, spySma200: 0, regime: "BEAR_50" };
   let googleAccessToken = null;
 
   function setStatus(msg) {
-    document.getElementById('status-bar').textContent = msg;
+    document.getElementById("status-bar").textContent = msg;
   }
 
   function saveConfig() {
     try {
-      localStorage.setItem('fh_key', document.getElementById('cfg-finnhub').value.trim());
-      localStorage.setItem('td_key', document.getElementById('cfg-twelve').value.trim());
-      localStorage.setItem('gs_id', document.getElementById('cfg-sheetid').value.trim());
-      localStorage.setItem('gs_client', document.getElementById('cfg-clientid').value.trim());
-      setStatus('Keys saved to phone at ' + new Date().toLocaleTimeString());
+      localStorage.setItem("fh_key", document.getElementById("cfg-finnhub").value.trim());
+      localStorage.setItem("td_key", document.getElementById("cfg-twelve").value.trim());
+      localStorage.setItem("gs_id", document.getElementById("cfg-sheetid").value.trim());
+      localStorage.setItem("gs_client", document.getElementById("cfg-clientid").value.trim());
+      setStatus("Keys saved to phone at " + new Date().toLocaleTimeString());
     } catch (e) {
-      setStatus('Storage error: ' + e.message);
+      setStatus("Storage error: " + e.message);
     }
   }
 
-  async function refreshAll() {
-    const fhKey = localStorage.getItem('fh_key');
-    const tdKey = localStorage.getItem('td_key');
-    if (!fhKey && !tdKey) return setStatus('Enter Finnhub or Twelve Data key first.');
-    setStatus('Fetching live quotes & 200-DMA...');
+  function setGateBadge(id, text, isTrip) {
+    const el = document.getElementById(id);
+    el.textContent = text;
+    el.className = isTrip ? "badge-trip" : "badge-ok";
+  }
 
-    const tickers = [...new Set(portfolio.map(p => p.ticker).concat(['SPY', 'QQQ', 'SGOV']))].filter(t => t !== 'VMFXX' && t !== 'CASH');
-    const quotes = { 'VMFXX': 1.00 };
-
-    for (const sym of tickers) {
-      let px = null;
-      if (fhKey) {
-        try {
-          const r = await fetch('https://finnhub.io' + encodeURIComponent(sym) + '&token=' + fhKey);
-          const d = await r.json();
-          if (d && d.c > 0) px = d.c;
-        } catch (e) {}
-      }
-      if (!px && tdKey) {
-        try {
-          const r = await fetch('https://twelvedata.com' + encodeURIComponent(sym) + '&apikey=' + tdKey);
-          const d = await r.json();
-          if (d && d.close) px = parseFloat(d.close);
-        } catch (e) {}
-      }
-      if (px) quotes[sym] = px;
-    }
-
-    if (tdKey) {
-      try {
-        const r = await fetch('https://twelvedata.com' + tdKey);
-        const d = await r.json();
-        if (d && d.values && d.values[0]) marketData.spySma200 = parseFloat(d.values[0].sma);
-      } catch (e) {}
-    }
-
-    marketData.spyPrice = quotes['SPY'] || 0;
-    portfolio.forEach(row => { if (quotes[row.ticker]) row.price = quotes[row.ticker]; });
-    evaluateGates();
-    renderAccounts();
-    setStatus('Quotes updated at ' + new Date().toLocaleTimeString());
+  function setBox(id, cls, label) {
+    const el = document.getElementById(id);
+    el.className = "p-box " + cls;
+    el.textContent = "🟩 " + label;
   }
 
   function evaluateGates() {
-    const spy = marketData.spyPrice, sma = marketData.spySma200;
+    const spy = marketData.spyPrice;
+    const sma = marketData.spySma200;
     if (!spy || !sma) return;
-    const diff = ((spy - sma) / sma) * 100;
-    document.getElementById('spy-badge').textContent = 'SPY: $' + spy.toFixed(2) + ' | 200D: $' + sma.toFixed(2) + ' (' + (diff >= 0 ? '+' : '') + diff.toFixed(2) + '%)';
 
-    const isBull = diff > 1.5, isBear = diff < -1.5, isCb3 = diff < -3.0, isCb10 = diff < -10.0;
+    const diff = ((spy - sma) / sma) * 100;
+    const sign = diff >= 0 ? "+" : "";
+    document.getElementById("spy-badge").textContent = "SPY: $" + spy.toFixed(2) + " | 200D: $" + sma.toFixed(2) + " (" + sign + diff.toFixed(2) + "%)";
+
+    const isBull = diff > 1.5;
+    const isBear = diff < -1.5;
+    const isCb3 = diff < -3.0;
+    const isCb10 = diff < -10.0;
+
+    setGateBadge("g-bull", isBull ? "TRUE" : "FALSE", isBull);
+    setGateBadge("g-bear", isBear ? "TRIPPED" : "CLEAR", isBear);
+    setGateBadge("g-buf", (!isBull && !isBear) ? "IN BAND" : "OUTSIDE", false);
+    setGateBadge("g-cb3", isCb3 ? "TRIPPED" : "CLEAR", isCb3);
+    setGateBadge("g-cb10", isCb10 ? "TRIPPED" : "CLEAR", isCb10);
+
+    ["p-100", "p-75", "p-50", "p-25", "p-0"].forEach(function(id) {
+      const el = document.getElementById(id);
+      el.className = "p-box";
+      el.textContent = el.textContent.replace("🟩", "⚪");
+    });
+
+    const dateEl = document.getElementById("eval-date");
+    if (isCb10) {
+      marketData.regime = "DEEP_BEAR_25";
+      setBox("p-25", "active-bear", "25/75");
+      dateEl.className = "date-cyan";
+    } else if (isBull) {
+      marketData.regime = "BULL_100";
+      setBox("p-100", "active-bull", "100/0");
+      dateEl.className = "date-red";
+    } else {
+      marketData.regime = "BEAR_50";
