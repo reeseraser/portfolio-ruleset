@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Portfolio Ruleset Engine v7</title>
 <style>
@@ -10,22 +11,19 @@
     --amber: #d29922; --btn: #21262d;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  body { background: var(--bg); color: var(--text); padding: 12px; max-width: 100%; margin: 0 auto; font-size: 17px; }
-  .posture-bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 8px; margin-bottom: 12px; text-align: center; font-size: 14px; font-weight: 700; }
+  body { background: var(--bg); color: var(--text); padding: 12px; max-width: 100%; margin: 0 auto; font-size: 16px; }
+  .posture-bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; background: var(--card); border: 1px solid var(--border); 
+border-radius: 8px; padding: 8px; margin-bottom: 10px; text-align: center; font-size: 14px; font-weight: 700; }
   .p-box { padding: 8px 2px; border-radius: 5px; background: #0d1117; color: var(--muted); border: 1px solid transparent; }
   .p-box.active-bull { background: rgba(248, 81, 73, 0.15); color: var(--red); border-color: var(--red); }
   .p-box.active-bear { background: rgba(57, 197, 207, 0.15); color: var(--cyan); border-color: var(--cyan); }
-  .top-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 15px; color: var(--muted); }
+  .top-meta { display: flex; 
+justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 12px; color: var(--muted); }
   .date-cyan { color: var(--cyan); font-weight: 700; }
   .date-red { color: var(--red); font-weight: 700; }
-  .toolbar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 14px; }
-  button { background: var(--btn); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 12px 4px; font-size: 15px; font-weight: 600; cursor: pointer; }
-
-  .top-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 12px; color: var(--muted); }
-  .date-cyan { color: var(--cyan); font-weight: 700; }
-  .date-red { color: var(--red); font-weight: 700; }
-  .toolbar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 12px; }
-  button { background: var(--btn); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 9px 4px; font-size: 11px; font-weight: 600; cursor: pointer; }
+  .toolbar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-bottom: 12px; }
+  button { background: var(--btn); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 10px 4px; font-size: 12px; 
+font-weight: 600; cursor: pointer; }
   button:active { opacity: 0.7; }
   button.primary { background: #1f6feb; border-color: #388bfd; color: #fff; }
   button.success { background: #238636; border-color: #2ea043; color: #fff; }
@@ -40,33 +38,41 @@
   td { padding: 5px 2px; border-bottom: 1px solid #21262d; font-family: monospace; vertical-align: middle; }
   td.ticker { font-weight: 700; font-family: sans-serif; }
   .num { text-align: right; }
-  .delta-pos { color: var(--green); font-weight: 700; }
+  .delta-pos { color: var(--green); 
+font-weight: 700; }
   .delta-neg { color: var(--red); font-weight: 700; }
   .delta-zero { color: var(--cyan); font-weight: 700; }
-  .limit-green { color: var(--green); font-size: 10px; }
-  .ceil-red { color: var(--red); font-size: 10px; }
+  .limit-green { color: var(--green); font-size: 11px; }
+  .ceil-red { color: var(--red); font-size: 11px; }
 
   /* Inline Edit Inputs */
-  .edit-sym { width: 54px; background: #0d1117; border: 1px solid #388bfd; color: var(--text); padding: 4px; border-radius: 4px; font-size: 11px; font-weight: 700; text-transform: uppercase; font-family: monospace; }
-  .edit-num { width: 58px; background: #0d1117; border: 1px solid #388bfd; color: var(--text); padding: 4px; border-radius: 4px; font-size: 11px; text-align: right; font-family: monospace; }
-  .edit-cash { width: 78px; background: #0d1117; border: 1px solid #388bfd; color: var(--text); padding: 4px; border-radius: 4px; font-size: 11px; text-align: right; font-family: monospace; }
-  .btn-del { background: rgba(248, 81, 73, 0.2); border: 1px solid var(--red); color: var(--red); padding: 3px 6px; font-size: 10px; border-radius: 4px; margin-left: 3px; }
+  .edit-sym { width: 56px; background: #0d1117; border: 1px solid #388bfd; color: var(--text); padding: 4px; border-radius: 4px; font-size: 11px; font-weight: 700; 
+text-transform: uppercase; font-family: monospace; }
+  .edit-num { width: 60px; background: #0d1117; border: 1px solid #388bfd; color: var(--text); padding: 4px; border-radius: 4px; font-size: 11px; text-align: right; font-family: monospace; }
+  .edit-cash { width: 82px; background: #0d1117; border: 1px solid #388bfd; color: var(--text); padding: 4px; border-radius: 4px; font-size: 11px; text-align: right; font-family: monospace; }
+  .btn-del { background: 
+rgba(248, 81, 73, 0.2); border: 1px solid var(--red); color: var(--red); padding: 3px 6px; font-size: 10px; border-radius: 4px; margin-left: 3px; }
   .btn-add-row { width: 100%; margin-top: 6px; padding: 6px; font-size: 11px; background: #0d1117; border: 1px dashed var(--border); color: var(--cyan); }
-  .cash-bar { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; padding-top: 6px; border-top: 1px solid #21262d; font-size: 11px; color: var(--muted); }
+  .cash-bar { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; padding-top: 6px; border-top: 1px solid #21262d; font-size: 11px; color: 
+var(--muted); }
 
   details { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px; margin-bottom: 10px; }
   summary { font-weight: 700; font-size: 13px; cursor: pointer; list-style: none; display: flex; justify-content: space-between; }
   summary::-webkit-details-marker { display: none; }
-  .gate-list { margin-top: 8px; border-top: 1px solid var(--border); padding-top: 6px; }
+  .gate-list { margin-top: 8px; border-top: 1px solid var(--border); padding-top: 
+6px; }
   .gate-row { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid #21262d; font-size: 11px; }
   .gate-row:last-child { border-bottom: none; }
   .badge-ok { color: var(--green); font-weight: 700; }
   .badge-trip { color: var(--red); font-weight: 700; }
   .badge-warn { color: var(--amber); font-weight: 700; }
   .field { margin-top: 8px; }
-  .field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+  .field label { display: block; font-size: 11px; color: 
+var(--muted); margin-bottom: 3px; }
   .field input { width: 100%; background: #0d1117; border: 1px solid var(--border); color: var(--text); padding: 8px; border-radius: 5px; font-size: 12px; font-family: monospace; }
-  #status-bar { font-size: 12px; color: var(--amber); text-align: center; margin-top: 8px; font-weight: 600; line-height: 1.4; word-break: break-word; background: #161b22; padding: 8px; border-radius: 6px; border: 1px solid #30363d; }
+  #eval-box { display: none; background: var(--card); border: 1px solid var(--amber); border-radius: 8px; padding: 10px; margin-bottom: 10px; font-size: 12px; line-height: 1.5; }
+  #status-bar { font-size: 12px; color: var(--amber); text-align: center; margin-top: 8px; 
+font-weight: 600; line-height: 1.4; word-break: break-word; background: #161b22; padding: 8px; border-radius: 6px; border: 1px solid #30363d; }
 </style>
 </head>
 <body>
@@ -75,7 +81,8 @@
     <div class="p-box" id="p-100">100/0</div>
     <div class="p-box" id="p-75">75/25</div>
     <div class="p-box active-bear" id="p-50">50/50</div>
-    <div class="p-box" id="p-25">25/75</div>
+    <div class="p-box" 
+id="p-25">25/75</div>
     <div class="p-box" id="p-0">0/100</div>
   </div>
 
@@ -84,25 +91,16 @@
     <span id="spy-badge">SPY: -- | 200D: --</span>
   </div>
 
-    <div class="toolbar" style="grid-template-columns: repeat(5, 1fr);">
-    <button type="button" class="primary" id="btn-quotes">↻ Quotes</button>
-    <button type="button" id="btn-edit">✎ Edit</button>
-    <button type="button" style="background:#9e6a03;border-color:#d29922;color:#fff;" id="btn-eval">⚡ Eval</button>
-    <button type="button" id="btn-sync">🔗 Sync</button>
-    <button type="button" class="success" id="btn-save-all">💾 Save</button>
-  </div>
-  <div id="eval-box" style="display:none; background:#161b22; border:1px solid #d29922; border-radius:8px; padding:12px; margin-bottom:12px; font-size:15px; line-height:1.5;"></div>
-
-</div>
-
   <div class="toolbar">
-    <button type="button" class="primary" id="btn-quotes">↻ Quotes</button>
+    <button type="button" class="primary" 
+id="btn-quotes">↻ Quotes</button>
     <button type="button" id="btn-edit">✎ Edit</button>
+    <button type="button" class="warn" id="btn-eval">⚡ Eval</button>
     <button type="button" id="btn-sync">🔗 Sync</button>
     <button type="button" class="success" id="btn-save-all">💾 Save</button>
   </div>
 
-  <div id="eval-box" style="display:none; background:#161b22; border:1px solid #d29922; border-radius:8px; padding:12px; margin-bottom:12px; font-size:15px; line-height:1.5;"></div>
+  <div id="eval-box"></div>
 
   <div id="accounts-container"></div>
 
@@ -110,7 +108,8 @@
     <summary><span>🛡️ Gates, ATR &amp; SMA Tracking</span><span id="track-badge">V2.1 / V2.3</span></summary>
     <div class="gate-list" id="gate-list">
       <div class="gate-row"><span>SPY &gt; 200-DMA (+1.5% State 1 Bull)</span><span id="g-bull">--</span></div>
-      <div class="gate-row"><span>SPY &lt; 200-DMA (-1.5% State 3 Bear)</span><span id="g-bear">--</span></div>
+      <div 
+class="gate-row"><span>SPY &lt; 200-DMA (-1.5% State 3 Bear)</span><span id="g-bear">--</span></div>
       <div class="gate-row"><span>SPY ±1.5% State 2 Caution Band</span><span id="g-buf">--</span></div>
       <div class="gate-row"><span>Mid-Week -3.0% Circuit Breaker</span><span id="g-cb3">--</span></div>
       <div class="gate-row"><span>Deep-Bear -10.0% Circuit Breaker</span><span id="g-cb10">--</span></div>
@@ -118,7 +117,8 @@
       <div class="gate-row"><span>T+1 Limit (+0.25%) / Gap-Skip (+1.50%)</span><span class="badge-ok">ACTIVE</span></div>
     </div>
     <div class="gate-list" id="ticker-tracking-list">
-      <div class="gate-row"><span style="color:var(--muted);">Tap ↻ Quotes to load 20D SMA &amp; 14D ATR tracking...</span></div>
+      <div class="gate-row"><span style="color:var(--muted);">Tap ↻ Quotes to load 20D SMA 
+&amp; 14D ATR tracking...</span></div>
     </div>
   </details>
 
@@ -127,14 +127,15 @@
     <div class="field"><label>Finnhub API Key</label><input type="password" id="cfg-finnhub" placeholder="Enter Finnhub key"></div>
     <div class="field"><label>Twelve Data API Key</label><input type="password" id="cfg-twelve" placeholder="Enter Twelve Data key"></div>
     <div class="field"><label>Google Spreadsheet URL or ID</label><input type="text" id="cfg-sheetid" placeholder="Paste full Google Sheet URL or ID"></div>
-    <div class="field"><label>Google Cloud OAuth Client ID</label><input type="text" id="cfg-clientid" placeholder="123456789-abc.apps.googleusercontent.com"></div>
+    <div class="field"><label>Google Cloud OAuth Client ID</label><input type="text" 
+id="cfg-clientid" placeholder="123456789-abc.apps.googleusercontent.com"></div>
     <div style="margin-top:8px; display:grid; grid-template-columns: 1fr 1fr; gap:6px;">
       <button type="button" class="primary" id="btn-save-cfg">Save Keys</button>
       <button type="button" id="btn-copy-uri">Copy Redirect URI</button>
     </div>
   </details>
 
-  <div id="status-bar">Ready (v6 — Editable Positions + ATR/SMA Tracking).</div>
+  <div id="status-bar">Ready (v7 — Complete Engine + Editable Positions + Google Sheets Sync).</div>
 
 <script>
   window.onerror = function(msg) {
@@ -142,21 +143,25 @@
   };
 
   var portfolio = [
-    { account: "HAMTC", ruleset: "V2.1-Breakout", ticker: "RYZ", shares: 241, avgCost: 0, cash: 851.33, price: 0, targetWt: 0.232 },
+    { account: "HAMTC", ruleset: "V2.1-Breakout", ticker: "RYZ", 
+shares: 241, avgCost: 0, cash: 851.33, price: 0, targetWt: 0.232 },
     { account: "HAMTC", ruleset: "V2.1-Breakout", ticker: "GNRC", shares: 26, avgCost: 0, cash: 0, price: 0, targetWt: 0.222 },
     { account: "HAMTC", ruleset: "V2.1-Breakout", ticker: "CRWD", shares: 24, avgCost: 0, cash: 0, price: 0, targetWt: 0.219 },
     { account: "HAMTC", ruleset: "V2.1-Breakout", ticker: "MU", shares: 6, avgCost: 0, cash: 0, price: 0, targetWt: 0.173 },
-    { account: "HAMTC", ruleset: "V2.1-Breakout", ticker: "TTMI", shares: 64, avgCost: 0, cash: 0, price: 0, targetWt: 0.153 },
+    { account: "HAMTC", ruleset: "V2.1-Breakout", ticker: "TTMI", 
+shares: 64, avgCost: 0, cash: 0, price: 0, targetWt: 0.153 },
     { account: "Roth_IRA", ruleset: "APEX-Lite-v2.3", ticker: "GLD", shares: 0, avgCost: 0, cash: 29641.83, price: 0, targetWt: 0.150 },
     { account: "Roth_IRA", ruleset: "APEX-Lite-v2.3", ticker: "DBMF", shares: 0, avgCost: 0, cash: 0, price: 0, targetWt: 0.100 },
     { account: "Roth_IRA", ruleset: "APEX-Lite-v2.3", ticker: "VMFXX", shares: 0, avgCost: 1.00, cash: 0, price: 1.00, targetWt: 0.350 },
-    { account: "OE", ruleset: "APEX-Lite-v2.3", ticker: "GLD", shares: 0, avgCost: 0, cash: 50000.00, price: 0, targetWt: 0.150 },
+    { account: "OE", ruleset: 
+"APEX-Lite-v2.3", ticker: "GLD", shares: 0, avgCost: 0, cash: 50000.00, price: 0, targetWt: 0.150 },
     { account: "OE", ruleset: "APEX-Lite-v2.3", ticker: "DBMF", shares: 0, avgCost: 0, cash: 0, price: 0, targetWt: 0.100 },
     { account: "OE", ruleset: "APEX-Lite-v2.3", ticker: "SGOV", shares: 0, avgCost: 0, cash: 0, price: 0, targetWt: 0.350 }
   ];
 
   var trackingStats = {};
-  var marketData = { spyPrice: 0, spySma200: 0, regime: "CAUTION_50", apexState: "State 2 Caution (50-50)" };
+  var marketData = { spyPrice: 0, spySma200: 0, regime: 
+"CAUTION_50", apexState: "State 2 Caution (50-50)" };
   var googleAccessToken = sessionStorage.getItem("gs_token") || null;
   var isEditMode = false;
 
@@ -177,7 +182,8 @@
   function copyRedirectUri() {
     var uri = getRedirectUri();
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(uri).then(function() {
+      navigator.clipboard.writeText(uri).then(function() 
+{
         setStatus("Copied Redirect URI: " + uri);
       }).catch(function() {
         setStatus("Redirect URI: " + uri);
@@ -189,7 +195,8 @@
 
   function extractCleanSheetId(rawInput) {
     if (!rawInput) return "";
-    var trimmed = rawInput.trim();
+    var trimmed = 
+rawInput.trim();
     var match = trimmed.match(/\/d\/([a-zA-Z0-9-_]+)/);
     if (match && match[1]) return match[1];
     return trimmed.replace(/[^a-zA-Z0-9-_]/g, "");
@@ -198,12 +205,14 @@
   function saveConfig() {
     try {
       var cleanId = extractCleanSheetId(document.getElementById("cfg-sheetid").value);
-      document.getElementById("cfg-sheetid").value = cleanId;
+      
+document.getElementById("cfg-sheetid").value = cleanId;
       localStorage.setItem("fh_key", document.getElementById("cfg-finnhub").value.trim());
       localStorage.setItem("td_key", document.getElementById("cfg-twelve").value.trim());
       localStorage.setItem("gs_id", cleanId);
       localStorage.setItem("gs_client", document.getElementById("cfg-clientid").value.trim());
-      setStatus("Keys saved to phone at " + new Date().toLocaleTimeString());
+      setStatus("Keys saved to device at " + new 
+Date().toLocaleTimeString());
     } catch (e) {
       setStatus("Storage error: " + e.message);
     }
@@ -215,7 +224,8 @@
     if (isEditMode) {
       btn.textContent = "✓ Done";
       btn.className = "warn";
-      setStatus("Edit Mode ON: Tap symbols, shares, or cash to modify, then tap 💾 Save.");
+      setStatus("Edit Mode ON: Tap symbols, shares, or cash to modify, then tap 💾 
+Save.");
     } else {
       btn.textContent = "✎ Edit";
       btn.className = "";
@@ -228,7 +238,8 @@
   function setGateBadge(id, text, cls) {
     var el = document.getElementById(id);
     el.textContent = text;
-    el.className = cls || "badge-ok";
+    el.className = cls || 
+"badge-ok";
   }
 
   function setBox(id, cls) {
@@ -239,7 +250,8 @@
   function applyDynamicWeights() {
     var state = marketData.regime;
     var v21Base = { RYZ: 0.232, GNRC: 0.222, CRWD: 0.219, MU: 0.173, TTMI: 0.153, SGOV: 0.000 };
-    var eqScale = (state === "BULL_100") ? 1.0 : (state === "CAUTION_50" ? 0.5 : 0.0);
+    var eqScale = (state === 
+"BULL_100") ? 1.0 : (state === "CAUTION_50" ? 0.5 : 0.0);
 
     var gldTarget = (state === "BULL_100") ? 0.075 : 0.150;
     var dbmfTarget = (state === "BULL_100") ? 0.075 : 0.100;
@@ -256,7 +268,8 @@
       var rs = enforceRulesetMapping(acct);
 
       if (rs === "V2.1-Breakout") {
-        var customRows = rows.filter(function(r) {
+        var customRows = 
+rows.filter(function(r) {
           var sym = r.ticker.toUpperCase();
           return sym !== "SGOV" && sym !== "VMFXX" && v21Base[sym] === undefined;
         });
@@ -274,7 +287,8 @@
           } else if (v21Base[sym] !== undefined && customRows.length === 0) {
             r.targetWt = v21Base[sym] * eqScale;
           } else {
-            r.targetWt = equalFallback * eqScale;
+            r.targetWt = 
+equalFallback * eqScale;
           }
         });
       } else {
@@ -355,7 +369,8 @@
   function renderTrackingPanel() {
     var list = document.getElementById("ticker-tracking-list");
     list.textContent = "";
-    var syms = Object.keys(trackingStats);
+    var syms = 
+Object.keys(trackingStats);
     if (syms.length === 0) {
       var emptyRow = document.createElement("div");
       emptyRow.className = "gate-row";
@@ -375,7 +390,8 @@
       var right = document.createElement("span");
       if (st.price && st.sma20) {
         var above = st.price >= st.sma20;
-        right.className = above ? "badge-ok" : "badge-trip";
+        right.className = above ? 
+"badge-ok" : "badge-trip";
         right.textContent = above ? "ABOVE 20D" : "BELOW 20D";
       } else {
         right.className = "badge-warn";
@@ -389,7 +405,8 @@
   }
 
   function renderAccounts() {
-    var container = document.getElementById("accounts-container");
+    var container = 
+document.getElementById("accounts-container");
     container.textContent = "";
     var accounts = [];
     portfolio.forEach(function(p) {
@@ -406,7 +423,8 @@
       card.className = "acct-card";
 
       var hdr = document.createElement("div");
-      hdr.className = "acct-header";
+      hdr.className = 
+"acct-header";
 
       var title = document.createElement("span");
       title.className = "acct-title";
@@ -425,7 +443,8 @@
       var rsTag = document.createElement("span");
       rsTag.textContent = "RULESET: " + rsName;
       var sweepTag = document.createElement("span");
-      sweepTag.textContent = (acct.toUpperCase().indexOf("ROTH") !== -1) ? "SWEEP: VMFXX" : "SWEEP: SGOV";
+      sweepTag.textContent = 
+(acct.toUpperCase().indexOf("ROTH") !== -1) ? "SWEEP: VMFXX" : "SWEEP: SGOV";
       sub.appendChild(rsTag);
       sub.appendChild(sweepTag);
       card.appendChild(sub);
@@ -433,7 +452,8 @@
       var tbl = document.createElement("table");
       var thead = document.createElement("thead");
       var trH = document.createElement("tr");
-      var cols = isEditMode ? ["Symbol", "Shares", "AvgCost", "Price", ""] : ["Ticker", "Shs", "Delta", "Price", "Limit / Skip"];
+      var cols = isEditMode ? ["Symbol", "Shares", "AvgCost", "Price", ""] : ["Ticker", "Shs", 
+"Delta", "Price", "Limit / Skip"];
       cols.forEach(function(label, idx) {
         var th = document.createElement("th");
         if (idx > 0) th.className = "num";
@@ -445,7 +465,8 @@
 
       var tbody = document.createElement("tbody");
       rows.forEach(function(r) {
-        var globalIdx = portfolio.indexOf(r);
+        var globalIdx = 
+portfolio.indexOf(r);
         var tr = document.createElement("tr");
         var px = r.price || 0;
 
@@ -455,7 +476,8 @@
           inpSym.type = "text";
           inpSym.className = "edit-sym";
           inpSym.value = r.ticker;
-          inpSym.addEventListener("change", function() {
+          inpSym.addEventListener("change", function() 
+{
             portfolio[globalIdx].ticker = this.value.trim().toUpperCase();
             if (portfolio[globalIdx].ticker === "VMFXX") portfolio[globalIdx].price = 1.00;
           });
@@ -464,7 +486,8 @@
 
           var tdShs = document.createElement("td");
           tdShs.className = "num";
-          var inpShs = document.createElement("input");
+          var inpShs = 
+document.createElement("input");
           inpShs.type = "number";
           inpShs.step = "any";
           inpShs.className = "edit-num";
@@ -483,7 +506,8 @@
           inpCost.className = "edit-num";
           inpCost.value = r.avgCost || 0;
           inpCost.addEventListener("change", function() {
-            portfolio[globalIdx].avgCost = parseFloat(this.value) || 0;
+            portfolio[globalIdx].avgCost = 
+parseFloat(this.value) || 0;
           });
           tdCost.appendChild(inpCost);
           tr.appendChild(tdCost);
@@ -493,7 +517,8 @@
           var tdDel = document.createElement("td");
           tdDel.className = "num";
           var btnDel = document.createElement("button");
-          btnDel.type = "button";
+          btnDel.type = 
+"button";
           btnDel.className = "btn-del";
           btnDel.textContent = "✕";
           btnDel.addEventListener("click", function() {
@@ -501,7 +526,8 @@
             portfolio.splice(globalIdx, 1);
             var remaining = portfolio.filter(function(item) { return item.account === acct; });
             if (remaining.length > 0 && removedCash > 0) {
-              remaining[0].cash = (remaining[0].cash || 0) + removedCash;
+              remaining[0].cash = (remaining[0].cash || 0) + 
+removedCash;
             }
             renderAccounts();
           });
@@ -512,56 +538,71 @@
           var targetShs = px > 0 ? Math.round(targetDollars / px) : r.shares;
           var delta = px > 0 ? (targetShs - r.shares) : 0;
 
-          tr.appendChild(makeCell(r.ticker, "ticker"));
+          tr.appendChild(makeCell(r.ticker, 
+"ticker"));
           tr.appendChild(makeCell(String(r.shares), "num"));
 
           var tdDelta = document.createElement("td");
           tdDelta.className = "num";
-          var spDelta = document.createElement("span");
-          if (delta > 0) {
-            spDelta.className = "delta-pos";
-            spDelta.textContent = "+" + delta;
+          if (px <= 0) {
+            tdDelta.classList.add("delta-zero");
+            tdDelta.textContent = "--";
+          } else if (delta > 0) {
+            
+tdDelta.classList.add("delta-pos");
+            tdDelta.textContent = "+" + delta;
           } else if (delta < 0) {
-            spDelta.className = "delta-neg";
-            spDelta.textContent = String(delta);
+            tdDelta.classList.add("delta-neg");
+            tdDelta.textContent = String(delta);
           } else {
-            spDelta.className = "delta-zero";
-            spDelta.textContent = "0";
+            tdDelta.classList.add("delta-zero");
+            tdDelta.textContent = "0";
           }
-          tdDelta.appendChild(spDelta);
           tr.appendChild(tdDelta);
 
           tr.appendChild(makeCell(px > 0 ? "$" + px.toFixed(2) : "--", "num"));
 
           var tdLim = document.createElement("td");
           tdLim.className = "num";
-          if (px > 0 && r.ticker !== "VMFXX") {
-            var spLim = document.createElement("span");
-            spLim.className = "limit-green";
-            spLim.textContent = (px * 1.0025).toFixed(2);
+          if (px > 0 && delta > 0 && r.ticker !== "VMFXX" && r.ticker !== "SGOV") {
+            var lim = (px * 1.0025).toFixed(2);
+            var ceil = (px * 1.015).toFixed(2);
+            var sp1 = 
+document.createElement("span");
+            sp1.className = "limit-green";
+            sp1.textContent = "$" + lim;
             var spSep = document.createTextNode(" / ");
-            var spCeil = document.createElement("span");
-            spCeil.className = "ceil-red";
-            spCeil.textContent = (px * 1.0150).toFixed(2);
-            tdLim.appendChild(spLim);
-            tdLim.appendChild(spSep);
-            tdLim.appendChild(spCeil);
+            var sp2 = document.createElement("span");
+            sp2.className = "ceil-red";
+            sp2.textContent = "$" + ceil;
+            tdLim.appendChild(sp1);
+            
+tdLim.appendChild(spSep);
+            tdLim.appendChild(sp2);
+          } else if (px > 0 && delta < 0 && r.ticker !== "VMFXX" && r.ticker !== "SGOV") {
+            var floor = (px * 0.9975).toFixed(2);
+            var spSell = document.createElement("span");
+            spSell.className = "ceil-red";
+            spSell.textContent = "MKT / $" + floor;
+            tdLim.appendChild(spSell);
           } else {
-            tdLim.textContent = "--";
+            tdLim.textContent = 
+"--";
           }
           tr.appendChild(tdLim);
         }
+
         tbody.appendChild(tr);
       });
 
       tbl.appendChild(tbody);
       card.appendChild(tbl);
 
-      // Account Cash Bar (editable in Edit Mode)
       var cashBar = document.createElement("div");
       cashBar.className = "cash-bar";
-      var cashLbl = document.createElement("span");
-      cashLbl.textContent = "Cash / Sweep Balance:";
+      var cashLbl = 
+document.createElement("span");
+      cashLbl.textContent = "UNINVESTED CASH:";
       cashBar.appendChild(cashLbl);
 
       if (isEditMode) {
@@ -570,15 +611,18 @@
         inpCash.step = "any";
         inpCash.className = "edit-cash";
         inpCash.value = acctCash.toFixed(2);
-        inpCash.addEventListener("change", function() {
-          var newVal = parseFloat(this.value) || 0;
-          var acctRows = portfolio.filter(function(item) { return item.account === acct; });
-          acctRows.forEach(function(item, i) {
-            item.cash = (i === 0) ? newVal : 0;
+        
+inpCash.addEventListener("change", function() {
+          var newCash = parseFloat(this.value) || 0;
+          var acctRows = portfolio.filter(function(p) { return p.account === acct; });
+          acctRows.forEach(function(item, idx) {
+            item.cash = (idx === 0) ? newCash : 0;
           });
+          renderAccounts();
         });
         cashBar.appendChild(inpCash);
-      } else {
+      } else 
+{
         var cashVal = document.createElement("span");
         cashVal.style.fontFamily = "monospace";
         cashVal.style.color = "var(--text)";
@@ -587,7 +631,8 @@
       }
       card.appendChild(cashBar);
 
-      if (isEditMode) {
+      if (isEditMode) 
+{
         var btnAdd = document.createElement("button");
         btnAdd.type = "button";
         btnAdd.className = "btn-add-row";
@@ -598,7 +643,8 @@
             ruleset: rsName,
             ticker: "NEW",
             shares: 0,
-            avgCost: 0,
+            avgCost: 
+0,
             cash: 0,
             price: 0,
             targetWt: 0
@@ -612,488 +658,367 @@
     });
   }
 
-  async function refreshAll() {
-    var fhKey = localStorage.getItem("fh_key");
-    var tdKey = localStorage.getItem("td_key");
-    if (!fhKey && !tdKey) return setStatus("Enter Finnhub or Twelve Data key first.");
-    setStatus("Fetching live quotes, 200D SMA, 20D SMA & 14D ATR...");
-
-    var tickers = ["SPY", "QQQ", "SGOV", "GLD", "DBMF"];
-    portfolio.forEach(function(p) {
-      var sym = p.ticker.toUpperCase();
-      if (sym && sym !== "NEW" && sym !== "VMFXX" && sym !== "CASH" && tickers.indexOf(sym) === -1) {
-        tickers.push(sym);
-      }
-    });
-
-    var quotes = { VMFXX: 1.00 };
-    var fhPrefix = "https://finnhub.io/api/v1/quote?symbol=";
-    var tdQPrefix = "https://api.twelvedata.com/quote?symbol=";
-    var tdSma200Url = "https://api.twelvedata.com/sma?symbol=SPY&interval=1day&time_period=200&outputsize=1&apikey=";
-
-    for (var i = 0; i < tickers.length; i++) {
-      var sym = tickers[i];
-      var px = null;
-      if (fhKey) {
-        try {
-          var r = await fetch(fhPrefix + encodeURIComponent(sym) + "&token=" + fhKey);
-          var d = await r.json();
-          if (d && d.c > 0) px = d.c;
-        } catch (e) {}
-      }
-      if (!px && tdKey) {
-        try {
-          var r2 = await fetch(tdQPrefix + encodeURIComponent(sym) + "&apikey=" + tdKey);
-          var d2 = await r2.json();
-          if (d2 && d2.close) px = parseFloat(d2.close);
-        } catch (e) {}
-      }
-      if (px) quotes[sym] = px;
+  function runEvaluationSummary() {
+    var box = 
+document.getElementById("eval-box");
+    var anyPrice = portfolio.some(function(p) { return (p.price || 0) > 0 && p.ticker !== "VMFXX"; });
+    if (!anyPrice) {
+      box.style.display = "block";
+      box.innerHTML = "<strong style='color:var(--amber)'>⚡ No Live Quotes Loaded:</strong> Tap <strong>↻ Quotes</strong> first to fetch live prices, 200-DMA, and 14D ATR before evaluating.";
+      return;
     }
-
-    if (tdKey) {
-      try {
-        var r3 = await fetch(tdSma200Url + tdKey);
-        var d3 = await r3.json();
-        if (d3 && d3.values && d3.values[0]) {
-          marketData.spySma200 = parseFloat(d3.values[0].sma);
-        }
-      } catch (e) {}
-
-      // Fetch 20D SMA and 14D ATR for active non-cash tickers (throttled cleanly)
-      var trackSyms = [];
-      portfolio.forEach(function(p) {
-        var s = p.ticker.toUpperCase();
-        if (s !== "VMFXX" && s !== "SGOV" && s !== "NEW" && trackSyms.indexOf(s) === -1) {
-          trackSyms.push(s);
-        }
-      });
-
-      for (var j = 0; j < Math.min(trackSyms.length, 3); j++) {
-        var ts = trackSyms[j];
-        var sma20Val = null;
-        var atr14Val = null;
-        try {
-          var rSma = await fetch("https://api.twelvedata.com/sma?symbol=" + encodeURIComponent(ts) + "&interval=1day&time_period=20&outputsize=1&apikey=" + tdKey);
-          var dSma = await rSma.json();
-          if (dSma && dSma.values && dSma.values[0]) sma20Val = parseFloat(dSma.values[0].sma);
-
-          var rAtr = await fetch("https://api.twelvedata.com/atr?symbol=" + encodeURIComponent(ts) + "&interval=1day&time_period=14&outputsize=1&apikey=" + tdKey);
-          var dAtr = await rAtr.json();
-          if (dAtr && dAtr.values && dAtr.values[0]) atr14Val = parseFloat(dAtr.values[0].atr);
-        } catch (e) {}
-
-        trackingStats[ts] = {
-          price: quotes[ts] || 0,
-          sma20: sma20Val,
-          atr14: atr14Val
-        };
-      }
-    }
-
-    marketData.spyPrice = quotes.SPY || 0;
-    portfolio.forEach(function(row) {
-      var sym = row.ticker.toUpperCase();
-      if (quotes[sym]) row.price = quotes[sym];
-    });
 
     evaluateGates();
-    renderTrackingPanel();
     renderAccounts();
-    setStatus("Quotes & tracking updated at " + new Date().toLocaleTimeString());
-  }
 
-  function connectGoogleSheets() {
-    var clientId = localStorage.getItem("gs_client");
-    if (!clientId) return setStatus("Enter Google OAuth Client ID first.");
-
-    if (googleAccessToken) {
-      return discoverAndLoadSheet();
+    var lines = [];
+    lines.push("<strong>⚡ Evaluation Summary (" + marketData.apexState + ")</strong>");
+    if (marketData.spyPrice && marketData.spySma200) {
+      var diff = ((marketData.spyPrice - marketData.spySma200) / marketData.spySma200) * 100;
+      lines.push("SPY: $" + marketData.spyPrice.toFixed(2) + " vs 200D $" + 
+marketData.spySma200.toFixed(2) + " (" + (diff >= 0 ? "+" : "") + diff.toFixed(2) + "%)");
     }
 
-    var redir = getRedirectUri();
-    var scope = "https://www.googleapis.com/auth/spreadsheets";
-    var authBase = "https://accounts.google.com/o/oauth2/v2/auth";
-    var authUrl = authBase +
-      "?client_id=" + encodeURIComponent(clientId) +
-      "&redirect_uri=" + encodeURIComponent(redir) +
-      "&response_type=token" +
-      "&scope=" + encodeURIComponent(scope) +
-      "&include_granted_scopes=true" +
-      "&prompt=consent";
+    var accounts = [];
+    portfolio.forEach(function(p) { if (accounts.indexOf(p.account) === -1) accounts.push(p.account); });
 
+    accounts.forEach(function(acct) {
+      var rows = portfolio.filter(function(p) { return p.account === acct; });
+      var nav = 
+rows.reduce(function(s, r) { return s + (r.shares * (r.price || 0)) + (r.cash || 0); }, 0);
+      var moves = [];
+      rows.forEach(function(r) {
+        var px = r.price || 0;
+        if (px <= 0) return;
+        var tgtShs = Math.round((nav * (r.targetWt || 0)) / px);
+        var delta = tgtShs - r.shares;
+        if (delta > 0) moves.push("<span class='delta-pos'>" + r.ticker + " +" + delta + "</span>");
+        else if (delta < 0) moves.push("<span class='delta-neg'>" + r.ticker + " " + delta + 
+"</span>");
+      });
+      lines.push("<strong>" + acct + ":</strong> " + (moves.length > 0 ? moves.join(", ") : "<span class='delta-zero'>0 (On Target)</span>"));
+    });
+
+    box.style.display = "block";
+    box.innerHTML = lines.join("<br>");
+    setStatus("Evaluation complete at " + new Date().toLocaleTimeString());
+  }
+
+  function 
+calcSmaAndAtr(values, periodSma, periodAtr) {
+    if (!values || values.length < 2) return { sma: 0, atr: 0 };
+    var closes = values.map(function(v) { return parseFloat(v.close); }).filter(function(n) { return !isNaN(n); });
+    var smaSlice = closes.slice(0, Math.min(periodSma, closes.length));
+    var sma = smaSlice.reduce(function(a, b) { return a + b; }, 0) / smaSlice.length;
+
+    var trs = 
+[];
+    var limit = Math.min(periodAtr, values.length - 1);
+    for (var i = 0; i < limit; i++) {
+      var h = parseFloat(values[i].high);
+      var l = parseFloat(values[i].low);
+      var pc = parseFloat(values[i + 1].close);
+      if (!isNaN(h) && !isNaN(l) && !isNaN(pc)) {
+        var tr = Math.max(h - l, Math.abs(h - pc), Math.abs(l - pc));
+        trs.push(tr);
+      
+}
+    }
+    var atr = trs.length > 0 ? (trs.reduce(function(a, b) { return a + b; }, 0) / trs.length) : 0;
+    return { sma: sma, atr: atr };
+  }
+
+  function fetchAllQuotes() {
+    var fh = localStorage.getItem("fh_key") || "";
+    var td = localStorage.getItem("td_key") || "";
+    if (!fh && !td) {
+      setStatus("Missing API keys: Open ⚙️ API Keys & 
+Spreadsheet Config and enter Finnhub or Twelve Data key.");
+      return;
+    }
+
+    var syms = ["SPY"];
+    portfolio.forEach(function(p) {
+      var s = (p.ticker || "").toUpperCase();
+      if (s && s !== "VMFXX" && s !== "CASH" && syms.indexOf(s) === -1) syms.push(s);
+    });
+
+    setStatus("Fetching live quotes for " + syms.length + " symbols...");
+    var completed = 
+0;
+    var errors = 0;
+
+    function checkDone() {
+      completed++;
+      if (completed >= syms.length) {
+        var now = new Date();
+        document.getElementById("eval-date").textContent = (now.getMonth() + 1) + "/" + now.getDate() + " " + now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        evaluateGates();
+        
+renderAccounts();
+        renderTrackingPanel();
+        localStorage.setItem("portfolio_cache", JSON.stringify(portfolio));
+        setStatus("Updated " + (syms.length - errors) + "/" + syms.length + " quotes at " + now.toLocaleTimeString());
+      }
+    }
+
+    syms.forEach(function(sym) {
+      var needSeries = (sym === "SPY") ? 200 : 25;
+      if (td) {
+        var urlTd = 
+"https://api.twelvedata.com/time_series?symbol=" + encodeURIComponent(sym) + "&interval=1day&outputsize=" + needSeries + "&apikey=" + encodeURIComponent(td);
+        fetch(urlTd)
+          .then(function(r) { return r.json(); })
+          .then(function(data) {
+            if (data && data.values && data.values.length > 0) {
+              var lastPx = parseFloat(data.values[0].close);
+              if (sym === "SPY") {
+                marketData.spyPrice = lastPx;
+                var spyStats = 
+calcSmaAndAtr(data.values, 200, 14);
+                marketData.spySma200 = spyStats.sma;
+              } else {
+                var st = calcSmaAndAtr(data.values, 20, 14);
+                trackingStats[sym] = { price: lastPx, sma20: st.sma, atr14: st.atr };
+                portfolio.forEach(function(p) {
+                  if (p.ticker.toUpperCase() === sym) p.price = lastPx;
+                });
+              
+}
+            } else if (fh) {
+              return fetchFinnhubFallback(sym, fh);
+            } else {
+              errors++;
+            }
+          })
+          .catch(function() {
+            if (fh) return fetchFinnhubFallback(sym, fh);
+            errors++;
+          })
+          .finally(checkDone);
+      } else {
+        fetchFinnhubFallback(sym, fh).finally(checkDone);
+      
+}
+    });
+  }
+
+  function fetchFinnhubFallback(sym, fh) {
+    return fetch("https://finnhub.io/api/v1/quote?symbol=" + encodeURIComponent(sym) + "&token=" + encodeURIComponent(fh))
+      .then(function(r) { return r.json(); })
+      .then(function(q) {
+        if (q && q.c && q.c > 0) {
+          if (sym === "SPY") {
+            marketData.spyPrice = 
+q.c;
+            if (!marketData.spySma200) marketData.spySma200 = q.pc || q.c;
+          } else {
+            if (!trackingStats[sym]) trackingStats[sym] = { price: q.c, sma20: 0, atr14: 0 };
+            else trackingStats[sym].price = q.c;
+            portfolio.forEach(function(p) {
+              if (p.ticker.toUpperCase() === sym) p.price = q.c;
+            });
+          }
+        
+}
+      });
+  }
+
+  function startGoogleOAuth(actionAfter) {
+    var clientId = localStorage.getItem("gs_client") || "";
+    var sheetId = localStorage.getItem("gs_id") || "";
+    if (!clientId || !sheetId) {
+      setStatus("Missing Google Sheet ID or OAuth Client ID in ⚙️ Config.");
+      return;
+    
+}
+    sessionStorage.setItem("gs_pending_action", actionAfter);
+    var scope = "https://www.googleapis.com/auth/spreadsheets";
+    var authUrl = "https://accounts.google.com/o/oauth2/v2/auth?client_id=" + encodeURIComponent(clientId) +
+      "&redirect_uri=" + encodeURIComponent(getRedirectUri()) +
+      "&response_type=token&scope=" + 
+encodeURIComponent(scope) +
+      "&include_granted_scopes=true&prompt=consent";
     window.location.href = authUrl;
   }
 
-  function checkOAuthReturn() {
+  function parseOAuthCallback() {
     if (window.location.hash && window.location.hash.indexOf("access_token=") !== -1) {
       var params = new URLSearchParams(window.location.hash.substring(1));
-      var token = params.get("access_token");
-      if (token) {
-        googleAccessToken = token;
-        sessionStorage.setItem("gs_token", token);
-        history.replaceState(null, "", getRedirectUri());
-        setStatus("Google Authorized! Loading sheet...");
-        discoverAndLoadSheet();
-        return true;
+      var tok = 
+params.get("access_token");
+      if (tok) {
+        googleAccessToken = tok;
+        sessionStorage.setItem("gs_token", tok);
+        history.replaceState(null, "", window.location.pathname + window.location.search);
+        var pending = sessionStorage.getItem("gs_pending_action");
+        sessionStorage.removeItem("gs_pending_action");
+        if (pending === "pull") pullFromGoogleSheet();
+        else if (pending === 
+"push") pushToGoogleSheet();
       }
     }
-    return false;
   }
 
-  async function discoverAndLoadSheet() {
-    var sheetId = extractCleanSheetId(localStorage.getItem("gs_id"));
-    if (!googleAccessToken || !sheetId) return setStatus("Missing Sheet ID or Token.");
+  function pullFromGoogleSheet() {
+    var sheetId = localStorage.getItem("gs_id") || "";
+    if (!sheetId) {
+      setStatus("Enter Google Spreadsheet ID in ⚙️ Config first.");
+      return;
+    }
+    if (!googleAccessToken) {
+      
+startGoogleOAuth("pull");
+      return;
+    }
 
-    var headers = { Authorization: "Bearer " + googleAccessToken, "Content-Type": "application/json" };
-    var baseUrl = "https://sheets.googleapis.com/v4/spreadsheets/" + sheetId;
-
-    try {
-      var metaRes = await fetch(baseUrl + "?fields=properties.title,sheets.properties.title", { headers: headers });
-      var meta = await metaRes.json();
-
-      if (meta.error) {
-        if (meta.error.code === 401) {
+    setStatus("Syncing from Google Sheet...");
+    var url = "https://sheets.googleapis.com/v4/spreadsheets/" + encodeURIComponent(sheetId) + "/values/A1:G200";
+    fetch(url, {
+      headers: { "Authorization": "Bearer " + googleAccessToken }
+    })
+      .then(function(r) {
+        if (r.status === 401) {
+          
+sessionStorage.removeItem("gs_token");
           googleAccessToken = null;
-          sessionStorage.removeItem("gs_token");
-          return setStatus("Session expired. Tap 🔗 Sync again.");
+          startGoogleOAuth("pull");
+          throw new Error("Token expired, re-authenticating...");
         }
-        return setStatus("Sheets Error (" + meta.error.code + "): " + meta.error.message);
-      }
-
-      var title = (meta.properties && meta.properties.title) ? meta.properties.title : "Sheet";
-      var tabNames = (meta.sheets || []).map(function(s) { return s.properties.title; });
-      var primaryTab = tabNames.indexOf("Holdings") !== -1 ? "Holdings" : (tabNames[0] || "Sheet1");
-
-      var requests = [];
-      if (tabNames.indexOf("AuditLog") === -1) {
-        requests.push({ addSheet: { properties: { title: "AuditLog" } } });
-      }
-      if (tabNames.indexOf("MarketHistory") === -1) {
-        requests.push({ addSheet: { properties: { title: "MarketHistory" } } });
-      }
-      if (requests.length > 0) {
-        await fetch(baseUrl + ":batchUpdate", {
-          method: "POST",
-          headers: headers,
-          body: JSON.stringify({ requests: requests })
-        });
-      }
-
-      var range = encodeURIComponent("'" + primaryTab + "'!A2:G100");
-      var valRes = await fetch(baseUrl + "/values/" + range, { headers: headers });
-      var data = await valRes.json();
-      if (data.error) {
-        return setStatus("Read Error (" + data.error.code + "): " + data.error.message);
-      }
-
-      if (data.values && data.values.length > 0) {
-        portfolio = data.values.map(function(r) {
-          var acct = r[0] || "HAMTC";
-          var sym = (r[2] || "SGOV").toUpperCase();
-          return {
+        return r.json();
+      })
+      .then(function(data) {
+        if (!data.values || data.values.length < 2) {
+          setStatus("Sheet empty or unreadable. Tap 💾 Save first to initialize headers.");
+          return;
+        }
+        var loaded = 
+[];
+        for (var i = 1; i < data.values.length; i++) {
+          var row = data.values[i];
+          if (!row[0] || !row[2]) continue;
+          var acct = String(row[0]).trim();
+          var sym = String(row[2]).trim().toUpperCase();
+          loaded.push({
             account: acct,
             ruleset: enforceRulesetMapping(acct),
             ticker: sym,
-            shares: parseFloat(r[3]) || 0,
-            avgCost: parseFloat(r[4]) || 0,
-            cash: parseFloat(r[5]) || 0,
+            shares: parseFloat(row[3]) || 
+0,
+            avgCost: parseFloat(row[4]) || 0,
+            cash: parseFloat(row[5]) || 0,
             price: sym === "VMFXX" ? 1.00 : 0,
-            targetWt: 0.0
-          };
-        });
-        applyDynamicWeights();
-        renderAccounts();
-        setStatus("Synced " + portfolio.length + " rows from [" + title + " -> " + primaryTab + "].");
-      } else {
-        setStatus("Connected to [" + title + " -> " + primaryTab + "], but A2:G100 is empty.");
-      }
-    } catch (e) {
-      setStatus("Fetch error: " + e.message);
-    }
+            targetWt: parseFloat(row[6]) || 0
+          });
+        }
+        if (loaded.length > 0) {
+          portfolio = loaded;
+          applyDynamicWeights();
+          renderAccounts();
+          localStorage.setItem("portfolio_cache", 
+JSON.stringify(portfolio));
+          setStatus("Pulled " + loaded.length + " rows from Google Sheet at " + new Date().toLocaleTimeString());
+        }
+      })
+      .catch(function(err) {
+        setStatus("Sync error: " + err.message);
+      });
   }
 
-  // Saves BOTH updated Holdings rows AND AuditLog + MarketHistory rows to Google Sheet
-  async function saveAllToSheet() {
-    var sheetId = extractCleanSheetId(localStorage.getItem("gs_id"));
-    if (!googleAccessToken || !sheetId) return setStatus("Tap 🔗 Sync first to authorize Google Sheets.");
+  function pushToGoogleSheet() {
+    var sheetId = localStorage.getItem("gs_id") || "";
+    
+localStorage.setItem("portfolio_cache", JSON.stringify(portfolio));
 
-    if (isEditMode) {
-      isEditMode = false;
-      document.getElementById("btn-edit").textContent = "✎ Edit";
-      document.getElementById("btn-edit").className = "";
+    if (!sheetId) {
+      setStatus("Saved locally on device (no Google Sheet ID set in ⚙️ Config).");
+      return;
     }
+    if (!googleAccessToken) {
+      startGoogleOAuth("push");
+      return;
+    }
+
+    setStatus("Saving to Google Sheet...");
+    var rows = [["Account", "Ruleset", "Ticker", "Shares", 
+"AvgCost", "Cash", "TargetWt"]];
+    portfolio.forEach(function(p) {
+      rows.push([
+        p.account,
+        enforceRulesetMapping(p.account),
+        p.ticker,
+        p.shares,
+        p.avgCost || 0,
+        p.cash || 0,
+        p.targetWt || 0
+      ]);
+    });
+
+    var url = "https://sheets.googleapis.com/v4/spreadsheets/" + 
+encodeURIComponent(sheetId) + "/values/A1:G" + rows.length + "?valueInputOption=USER_ENTERED";
+    fetch(url, {
+      method: "PUT",
+      headers: {
+        "Authorization": "Bearer " + googleAccessToken,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ values: rows })
+    })
+      .then(function(r) {
+        if (r.status === 401) 
+{
+          sessionStorage.removeItem("gs_token");
+          googleAccessToken = null;
+          startGoogleOAuth("push");
+          throw new Error("Token expired, re-authenticating...");
+        }
+        return r.json();
+      })
+      .then(function(res) {
+        if (res && res.updatedRows) {
+          setStatus("Saved " + res.updatedRows + " rows to Google Sheet at " + new 
+Date().toLocaleTimeString());
+        } else {
+          setStatus("Save response: " + JSON.stringify(res));
+        }
+      })
+      .catch(function(err) {
+        setStatus("Save error: " + err.message);
+      });
+  }
+
+  function init() {
+    document.getElementById("cfg-finnhub").value = localStorage.getItem("fh_key") || 
+"";
+    document.getElementById("cfg-twelve").value = localStorage.getItem("td_key") || "";
+    document.getElementById("cfg-sheetid").value = localStorage.getItem("gs_id") || "";
+    document.getElementById("cfg-clientid").value = localStorage.getItem("gs_client") || "";
+
+    var cached = 
+localStorage.getItem("portfolio_cache");
+    if (cached) {
+      try {
+        var parsed = JSON.parse(cached);
+        if (Array.isArray(parsed) && parsed.length > 0) portfolio = parsed;
+      } catch (e) {}
+    }
+
+    document.getElementById("btn-quotes").addEventListener("click", fetchAllQuotes);
+    
+document.getElementById("btn-edit").addEventListener("click", toggleEditMode);
+    document.getElementById("btn-eval").addEventListener("click", runEvaluationSummary);
+    document.getElementById("btn-sync").addEventListener("click", pullFromGoogleSheet);
+    document.getElementById("btn-save-all").addEventListener("click", pushToGoogleSheet);
+    
+document.getElementById("btn-save-cfg").addEventListener("click", saveConfig);
+    document.getElementById("btn-copy-uri").addEventListener("click", copyRedirectUri);
+
     applyDynamicWeights();
     renderAccounts();
-    setStatus("Saving Holdings, AuditLog & MarketHistory...");
-
-    var headers = { Authorization: "Bearer " + googleAccessToken, "Content-Type": "application/json" };
-    var baseUrl = "https://sheets.googleapis.com/v4/spreadsheets/" + sheetId;
-    var todayStr = new Date().toISOString().split("T")[0];
-    var nowIso = new Date().toISOString();
-
-    try {
-      // 1. Discover primary Holdings tab name
-      var metaRes = await fetch(baseUrl + "?fields=sheets.properties.title", { headers: headers });
-      var meta = await metaRes.json();
-      var tabNames = (meta.sheets || []).map(function(s) { return s.properties.title; });
-      var primaryTab = tabNames.indexOf("Holdings") !== -1 ? "Holdings" : (tabNames[0] || "Sheet1");
-
-      // 2. Overwrite Holdings tab with clean header + current edited portfolio rows
-      var holdingValues = [
-        ["Account", "Ruleset", "Ticker", "Shares", "Avg_Cost", "Cash_Balance", "Last_Updated"]
-      ];
-      portfolio.forEach(function(p) {
-        if (p.ticker && p.ticker !== "NEW") {
-          holdingValues.push([
-            p.account,
-            enforceRulesetMapping(p.account),
-            p.ticker.toUpperCase(),
-            p.shares,
-            p.avgCost || 0,
-            p.cash || 0,
-            todayStr
-          ]);
-        }
-      });
-
-      await fetch(baseUrl + "/values/" + encodeURIComponent("'" + primaryTab + "'!A1:G100") + ":clear", {
-        method: "POST",
-        headers: headers
-      });
-
-      var putRes = await fetch(baseUrl + "/values/" + encodeURIComponent("'" + primaryTab + "'!A1:G" + holdingValues.length) + "?valueInputOption=USER_ENTERED", {
-        method: "PUT",
-        headers: headers,
-        body: JSON.stringify({ values: holdingValues })
-      });
-      var putData = await putRes.json();
-      if (putData.error) return setStatus("Holdings Save Error: " + putData.error.message);
-
-      // 3. Append AuditLog rows
-      var accounts = [];
-      portfolio.forEach(function(p) {
-        if (accounts.indexOf(p.account) === -1) accounts.push(p.account);
-      });
-
-      var auditRows = accounts.map(function(acct) {
-        var items = portfolio.filter(function(p) { return p.account === acct; });
-        var rsName = enforceRulesetMapping(acct);
-        var nav = items.reduce(function(s, r) { return s + (r.shares * (r.price || 0)) + (r.cash || 0); }, 0);
-        return [
-          nowIso, acct, rsName, marketData.apexState,
-          "SPY:" + marketData.spyPrice + "|200D:" + marketData.spySma200,
-          "Dynamic", nav.toFixed(2), nav.toFixed(2), "0.00%", "", "", rsName, "v6 Editable Sync"
-        ];
-      });
-
-      await fetch(baseUrl + "/values/AuditLog!A:M:append?valueInputOption=USER_ENTERED", {
-        method: "POST",
-        headers: headers,
-        body: JSON.stringify({ values: auditRows })
-      });
-
-      // 4. Append MarketHistory rows for tracked prices
-      var histRows = [];
-      if (marketData.spyPrice > 0) {
-        histRows.push([todayStr, "SPY", "", "", "", marketData.spyPrice, "", "", marketData.spySma200 || "", "", "", "Dashboard-v6"]);
-      }
-      portfolio.forEach(function(p) {
-        if (p.price > 0 && p.ticker !== "VMFXX" && p.ticker !== "SPY") {
-          var st = trackingStats[p.ticker] || {};
-          histRows.push([todayStr, p.ticker, "", "", "", p.price, "", st.sma20 || "", "", "", "", "Dashboard-v6"]);
-        }
-      });
-
-      if (histRows.length > 0) {
-        await fetch(baseUrl + "/values/MarketHistory!A:L:append?valueInputOption=USER_ENTERED", {
-          method: "POST",
-          headers: headers,
-          body: JSON.stringify({ values: histRows })
-        });
-      }
-
-      setStatus("Saved! Updated " + (holdingValues.length - 1) + " Holdings + AuditLog + MarketHistory.");
-    } catch (e) {
-      setStatus("Save failed: " + e.message);
-    }
+    parseOAuthCallback();
   }
 
-  document.getElementById("cfg-finnhub").value = localStorage.getItem("fh_key") || "";
-  document.getElementById("cfg-twelve").value = localStorage.getItem("td_key") || "";
-  document.getElementById("cfg-sheetid").value = localStorage.getItem("gs_id") || "";
-  document.getElementById("cfg-clientid").value = localStorage.getItem("gs_client") || "";
-  document.getElementById("eval-date").textContent = new Date().toISOString().split("T")[0];
-
-  document.getElementById("btn-save-cfg").addEventListener("click", saveConfig);
-  document.getElementById("btn-copy-uri").addEventListener("click", copyRedirectUri);
-  document.getElementById("btn-quotes").addEventListener("click", refreshAll);
-  document.getElementById("btn-edit").addEventListener("click", toggleEditMode);
-  document.getElementById("btn-sync").addEventListener("click", connectGoogleSheets);
-  document.getElementById("btn-save-all").addEventListener("click", saveAllToSheet);
-
-  applyDynamicWeights();
-  renderAccounts();
-  if (!checkOAuthReturn()) {
-    setStatus("v6 Ready. Tap ✎ Edit to modify symbols/shares/cash, then 💾 Save.");
-  }
+  init();
 </script>
-  <script>
-(function() {
-  var oldQ = document.getElementById("btn-quotes");
-  if (oldQ) {
-    var newQ = oldQ.cloneNode(true);
-    oldQ.parentNode.replaceChild(newQ, oldQ);
-    newQ.addEventListener("click", async function() {
-      var fhKey = localStorage.getItem("fh_key") || localStorage.getItem("fh");
-      var tdKey = localStorage.getItem("td_key") || localStorage.getItem("td");
-      if (!fhKey && !tdKey) return setStatus("Enter Finnhub or Twelve Data key first.");
-      setStatus("Fetching live quotes & cached/batched 20D/50D SMAs...");
-
-      var tickers = ["SPY", "QQQ", "SGOV", "GLD", "DBMF"];
-      portfolio.forEach(function(p) {
-        var sym = p.ticker.toUpperCase();
-        if (sym && sym !== "NEW" && sym !== "VMFXX" && sym !== "CASH" && tickers.indexOf(sym) === -1) tickers.push(sym);
-      });
-
-      var quotes = { VMFXX: 1.00 };
-      var fhUrl = "https://" + "finnhub.io/api/v1/quote?symbol=";
-      var tdUrl = "https://" + "https://twelvedata.com";
-
-      for (var i = 0; i < tickers.length; i++) {
-        var sym = tickers[i], px = null;
-        if (fhKey) {
-          try {
-            var r = await fetch(fhUrl + encodeURIComponent(sym) + "&token=" + fhKey);
-            var d = await r.json();
-            if (d && d.c > 0) px = d.c;
-          } catch (e) {}
-        }
-        if (!px && tdKey) {
-          try {
-            var r2 = await fetch(tdUrl + encodeURIComponent(sym) + "&apikey=" + tdKey);
-            var d2 = await r2.json();
-            if (d2 && d2.close) px = parseFloat(d2.close);
-          } catch (e) {}
-        }
-        if (px) quotes[sym] = px;
-      }
-
-      var todayKey = "sma_cache_" + new Date().toISOString().split("T")[0];
-      var cached = null;
-      try { cached = JSON.parse(localStorage.getItem(todayKey)); } catch (e) {}
-
-      if (cached && cached.spy200) {
-        marketData.spySma200 = cached.spy200;
-        window.trackingStats = cached.stats || {};
-      } else if (tdKey) {
-        var smaBase = "https://" + "https://twelvedata.com" + tdKey;
-        try {
-          var r200 = await fetch(smaBase + "&symbol=SPY&time_period=200");
-          var d200 = await r200.json();
-          if (d200 && d200.values && d200.values[0]) marketData.spySma200 = parseFloat(d200.values[0].sma);
-
-          var trackSyms = tickers.filter(function(t) { return t !== "SGOV" && t !== "VMFXX"; });
-          var batch = encodeURIComponent(trackSyms.join(","));
-
-          var r20 = await fetch(smaBase + "&symbol=" + batch + "&time_period=20");
-          var d20 = await r20.json();
-          var r50 = await fetch(smaBase + "&symbol=" + batch + "&time_period=50");
-          var d50 = await r50.json();
-
-          window.trackingStats = window.trackingStats || {};
-          trackSyms.forEach(function(ts) {
-            var s20 = (d20 && d20.values && d20.values[0] && trackSyms.length === 1) ? parseFloat(d20.values[0].sma) : ((d20 && d20[ts] && d20[ts].values) ? parseFloat(d20[ts].values[0].sma) : null);
-            var s50 = (d50 && d50.values && d50.values[0] && trackSyms.length === 1) ? parseFloat(d50.values[0].sma) : ((d50 && d50[ts] && d50[ts].values) ? parseFloat(d50[ts].values[0].sma) : null);
-            window.trackingStats[ts] = { price: quotes[ts] || 0, sma20: s20, sma50: s50 };
-          });
-
-          if (marketData.spySma200) {
-            localStorage.setItem(todayKey, JSON.stringify({ spy200: marketData.spySma200, stats: window.trackingStats }));
-          }
-        } catch (e) {}
-      }
-
-      Object.keys(window.trackingStats || {}).forEach(function(k) { if (quotes[k]) window.trackingStats[k].price = quotes[k]; });
-      marketData.spyPrice = quotes.SPY || 0;
-      portfolio.forEach(function(row) { if (quotes[row.ticker.toUpperCase()]) row.price = quotes[row.ticker.toUpperCase()]; });
-
-      if (typeof evaluateGates === "function") evaluateGates();
-      if (typeof renderAccounts === "function") renderAccounts();
-
-      var list = document.getElementById("ticker-tracking-list");
-      if (list && window.trackingStats) {
-        list.textContent = "";
-        Object.keys(window.trackingStats).forEach(function(sym) {
-          var st = window.trackingStats[sym];
-          var row = document.createElement("div");
-          row.className = "gate-row";
-          var left = document.createElement("span");
-          left.textContent = sym + " | 20D: $" + (st.sma20 ? st.sma20.toFixed(2) : "--") + " | 50D: $" + (st.sma50 ? st.sma50.toFixed(2) : "--");
-          var right = document.createElement("span");
-          var ok20 = st.price && st.sma20 && st.price >= st.sma20;
-          var ok50 = st.price && st.sma50 && st.price >= st.sma50;
-          right.className = (ok20 && ok50) ? "badge-ok" : "badge-trip";
-          right.textContent = (ok20 && ok50) ? "ABOVE 20/50D" : (ok20 ? "ABOVE 20D" : "BELOW SMA");
-          row.appendChild(left);
-          row.appendChild(right);
-          list.appendChild(row);
-        });
-      }
-      setStatus("Updated quotes + 20D/50D/200D SMAs at " + new Date().toLocaleTimeString());
-    });
-  }
-
-  var evalBtn = document.getElementById("btn-eval");
-  if (evalBtn) {
-    evalBtn.addEventListener("click", function() {
-      if (typeof applyDynamicWeights === "function") applyDynamicWeights();
-      if (typeof renderAccounts === "function") renderAccounts();
-      var box = document.getElementById("eval-box");
-      box.style.display = "block";
-      box.textContent = "";
-
-      var hdr = document.createElement("div");
-      hdr.style.fontWeight = "700";
-      hdr.style.color = "#39c5cf";
-      hdr.style.marginBottom = "6px";
-      hdr.textContent = "⚡ AUDIT VERDICT (" + (marketData.apexState || marketData.regime || "ACTIVE") + ")";
-      box.appendChild(hdr);
-
-      var accounts = [];
-      portfolio.forEach(function(p) { if (accounts.indexOf(p.account) === -1) accounts.push(p.account); });
-
-      accounts.forEach(function(acct) {
-        var rows = portfolio.filter(function(p) { return p.account === acct; });
-        var rs = (typeof enforceRulesetMapping === "function") ? enforceRulesetMapping(acct) : rows[0].ruleset;
-        var nav = rows.reduce(function(s, r) { return s + (r.shares * (r.price || 0)) + (r.cash || 0); }, 0);
-        var tickets = [];
-
-        rows.forEach(function(r) {
-          var px = r.price || 0;
-          var st = (window.trackingStats && window.trackingStats[r.ticker]) ? window.trackingStats[r.ticker] : {};
-          var trendBreak = (st.sma20 && px > 0 && px < st.sma20 && r.ticker !== "SGOV" && r.ticker !== "VMFXX");
-          var tgtShs = px > 0 ? Math.round((nav * (r.targetWt || 0)) / px) : r.shares;
-          var delta = px > 0 ? (tgtShs - r.shares) : 0;
-
-          if (trendBreak && r.shares > 0) {
-            tickets.push(r.ticker + ": EXIT (-" + r.shares + " shs, <20D SMA)");
-          } else if (delta !== 0) {
-            tickets.push(r.ticker + ": " + (delta > 0 ? "+" + delta : delta) + " shs @ lim $" + (px * 1.0025).toFixed(2));
-          }
-        });
-
-        var line = document.createElement("div");
-        line.style.marginBottom = "6px";
-        line.textContent = "• " + acct + " (" + rs + "): " + (tickets.length ? tickets.join(" | ") : "IN SPEC (0 trades needed)");
-        box.appendChild(line);
-      });
-
-      setStatus("Ruleset evaluation complete at " + new Date().toLocaleTimeString());
-    });
-  }
-})();
-</script>
-
 </body>
 </html>
