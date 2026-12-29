@@ -2,186 +2,562 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Portfolio Ruleset</title>
-<script src="https://google.com" async defer></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Portfolio Ruleset Engine v2</title>
 <style>
-body{background:#0d1117;color:#e6edf3;font-family:sans-serif;padding:10px;max-width:480px;margin:0 auto;font-size:14px}
-.bar{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:#161b22;border:1px solid #30363d;border-radius:8px;padding:6px;margin-bottom:10px;text-align:center;font-size:11px;font-weight:700}
-.box{padding:6px 2px;border-radius:5px;background:#0d1117;color:#8b949e;border:1px solid transparent}
-.bull{background:rgba(248,81,73,.15);color:#f85149;border-color:#f85149}
-.bear{background:rgba(57,197,207,.15);color:#39c5cf;border-color:#39c5cf}
-.meta{display:flex;justify-content:space-between;margin-bottom:10px;font-size:12px;color:#8b949e}
-.c-cyan{color:#39c5cf;font-weight:700}
-.c-red{color:#f85149;font-weight:700}
-.btns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:12px}
-button{background:#21262d;color:#e6edf3;border:1px solid #30363d;border-radius:6px;padding:10px 6px;font-size:12px;font-weight:600}
-.b-blue{background:#1f6feb;border-color:#388bfd;color:#fff}
-.b-grn{background:#238636;border-color:#2ea043;color:#fff}
-.card{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:10px;margin-bottom:10px}
-.hdr{display:flex;justify-content:space-between;border-bottom:1px solid #30363d;padding-bottom:6px;margin-bottom:8px;font-weight:700}
-table{width:100%;border-collapse:collapse;font-size:12px}
-th{text-align:left;color:#8b949e;padding:4px 2px;border-bottom:1px solid #30363d}
-td{padding:6px 2px;border-bottom:1px solid #21262d;font-family:monospace}
-.num{text-align:right}
-.pos{color:#3fb950;font-weight:700}
-.neg{color:#f85149;font-weight:700}
-.zer{color:#39c5cf;font-weight:700}
-details{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:10px;margin-bottom:10px}
-summary{font-weight:700;font-size:13px}
-.row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #21262d;font-size:12px}
-.fld{margin-top:8px}
-.fld label{display:block;font-size:11px;color:#8b949e;margin-bottom:3px}
-.fld input{width:100%;box-sizing:border-box;background:#0d1117;border:1px solid #30363d;color:#e6edf3;padding:8px;border-radius:5px;font-size:12px}
-#msg{font-size:12px;color:#d29922;text-align:center;margin-top:8px;font-weight:700}
+  :root {
+    --bg: #0d1117;
+    --card: #161b22;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --green: #3fb950;
+    --red: #f85149;
+    --cyan: #39c5cf;
+    --amber: #d29922;
+    --btn: #21262d;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding: 10px; max-width: 480px; margin: 0 auto; font-size: 14px; }
+  .posture-bar { display: grid; 
+grid-template-columns: repeat(5, 1fr); gap: 4px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 6px; margin-bottom: 10px; text-align: center; font-size: 11px; font-weight: 700; }
+  .p-box { padding: 6px 2px; border-radius: 5px; background: #0d1117; color: var(--muted); border: 1px solid transparent; }
+  .p-box.active-bull { background: rgba(248, 81, 73, 0.15); color: var(--red); border-color: var(--red); }
+  .p-box.active-bear 
+{ background: rgba(57, 197, 207, 0.15); color: var(--cyan); border-color: var(--cyan); }
+  .top-meta { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 12px; color: var(--muted); }
+  .date-cyan { color: var(--cyan); font-weight: 700; }
+  .date-red { color: var(--red); font-weight: 700; }
+  .toolbar { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-bottom: 12px; }
+  button { background: 
+var(--btn); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 10px 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
+  button:active { opacity: 0.7; }
+  button.primary { background: #1f6feb; border-color: #388bfd; color: #fff; }
+  button.success { background: #238636; border-color: #2ea043; color: #fff; }
+  .acct-card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px; 
+margin-bottom: 10px; }
+  .acct-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+  .acct-title { font-weight: 700; font-size: 15px; }
+  .acct-nav { font-family: monospace; font-size: 14px; font-weight: 700; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th { text-align: left; color: 
+var(--muted); font-weight: 600; padding: 4px 2px; border-bottom: 1px solid var(--border); }
+  td { padding: 6px 2px; border-bottom: 1px solid #21262d; font-family: monospace; }
+  td.ticker { font-weight: 700; font-family: sans-serif; }
+  .num { text-align: right; }
+  .delta-pos { color: var(--green); font-weight: 700; }
+  .delta-neg { color: var(--red); font-weight: 700; }
+  .delta-zero { color: var(--cyan); font-weight: 700; }
+  .limit-green { color: var(--green); font-size: 11px; }
+  .ceil-red { color: var(--red); font-size: 11px; }
+  details { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px; margin-bottom: 10px; }
+  summary { font-weight: 700; font-size: 13px; cursor: pointer; list-style: none; display: flex; justify-content: space-between; }
+  summary::-webkit-details-marker { display: none; }
+  .gate-list { margin-top: 
+8px; border-top: 1px solid var(--border); padding-top: 6px; }
+  .gate-row { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid #21262d; font-size: 12px; }
+  .gate-row:last-child { border-bottom: none; }
+  .badge-ok { color: var(--green); font-weight: 700; }
+  .badge-trip { color: var(--red); font-weight: 700; }
+  .field { margin-top: 8px; }
+  .field label { display: block; font-size: 11px; color: 
+var(--muted); margin-bottom: 3px; }
+  .field input { width: 100%; background: #0d1117; border: 1px solid var(--border); color: var(--text); padding: 8px; border-radius: 5px; font-size: 12px; font-family: monospace; }
+  #status-bar { font-size: 12px; color: var(--amber); text-align: center; margin-top: 8px; font-weight: 600; line-height: 1.4; word-break: break-word; }
 </style>
 </head>
 <body>
-<div class="bar">
-<div class="box" id="p100">100/0</div>
-<div class="box" id="p75">75/25</div>
-<div class="box bear" id="p50">50/50</div>
-<div class="box" id="p25">25/75</div>
-<div class="box" id="p0">0/100</div>
-</div>
-<div class="meta">
-<span>DATE: <span id="dt" class="c-cyan">--</span></span>
-<span id="spy">SPY: -- | 200D: --</span>
-</div>
-<div class="btns">
-<button type="button" class="b-blue" id="bQ">Quotes</button>
-<button type="button" id="bS">Sheet Sync</button>
-<button type="button" class="b-grn" id="bA">Save Audit</button>
-</div>
-<div id="accts"></div>
-<details>
-<summary>Gates &amp; Breakers</summary>
-<div class="row"><span>SPY +1.5% Bull Gate</span><span id="g1">--</span></div>
-<div class="row"><span>SPY -1.5% Bear Gate</span><span id="g2">--</span></div>
-<div class="row"><span>-3.0% Circuit Breaker</span><span id="g3">--</span></div>
-<div class="row"><span>-10.0% Circuit Breaker</span><span id="g4">--</span></div>
-</details>
-<details open>
-<summary>API Keys &amp; Sheet Config</summary>
-<div class="fld"><label>Finnhub Key</label><input type="password" id="kFh"></div>
-<div class="fld"><label>Twelve Data Key</label><input type="password" id="kTd"></div>
-<div class="fld"><label>Spreadsheet ID</label><input type="text" id="kId"></div>
-<div class="fld"><label>OAuth Client ID</label><input type="text" id="kCl"></div>
-<div style="margin-top:8px"><button type="button" class="b-blue" style="width:100%" id="bSave">Save Keys</button></div>
-</details>
-<div id="msg">Loaded.</div>
+
+  <div class="posture-bar">
+    <div class="p-box" id="p-100">100/0</div>
+    <div class="p-box" id="p-75">75/25</div>
+    <div class="p-box active-bear" id="p-50">50/50</div>
+    <div class="p-box" id="p-25">25/75</div>
+    <div class="p-box" id="p-0">0/100</div>
+  </div>
+
+  <div class="top-meta">
+    <span>AS OF: <span id="eval-date" class="date-cyan">--</span></
+span>
+    <span id="spy-badge">SPY: -- | 200D: --</span>
+  </div>
+
+  <div class="toolbar">
+    <button type="button" class="primary" id="btn-quotes">Live Quotes</button>
+    <button type="button" id="btn-sync">Sheet Sync</button>
+    <button type="button" class="success" id="btn-audit">Save Audit</button>
+  </div>
+
+  <div id="accounts-container"></div>
+
+  <details>
+    <summary><span>Ruleset Gates &amp; Circuit Breakers</span><span>DETAILS</span></summary>
+    <div class="gate-list">
+      <div class="gate-row"><span>SPY &gt; 200-DMA (+1.5% Bull Gate)</span><span id="g-bull">--</span></div>
+      <div 
+class="gate-row"><span>SPY &lt; 200-DMA (-1.5% Bear Gate)</span><span id="g-bear">--</span></div>
+      <div class="gate-row"><span>SPY ±1.5% Hysteresis Buffer Band</span><span id="g-buf">--</span></div>
+      <div class="gate-row"><span>Mid-Week -3.0% Circuit Breaker</span><span id="g-cb3">--</span></div>
+      <div class="gate-row"><span>Deep-Bear -10.0% Circuit Breaker</span><span id="g-cb10">--</span></div>
+      <div class="gate-row"><span>T+1 Staggered Limit Guard (+0.25%)</span><span class="badge-ok">ACTIVE</span></div>
+      <div class="gate-row"><span>Gap-Skip Entry Ceiling (+1.50%)</span><span class="badge-ok">ACTIVE</span></div>
+    </div>
+  </details>
+
+  <details open>
+    <summary><span>API Keys &amp; Spreadsheet Config</
+span><span>LOCAL</span></summary>
+    <div class="field"><label>Finnhub API Key</label><input type="password" id="cfg-finnhub" placeholder="Enter Finnhub key"></div>
+    <div class="field"><label>Twelve Data API Key</label><input type="password" id="cfg-twelve" placeholder="Enter Twelve Data key"></div>
+    <div class="field"><label>Google 
+Spreadsheet URL or ID</label><input type="text" id="cfg-sheetid" placeholder="Paste full Google Sheet URL or ID"></div>
+    <div class="field"><label>Google Cloud OAuth Client ID</label><input type="text" id="cfg-clientid" placeholder="123456789-abc.apps.googleusercontent.com"></div>
+    <div style="margin-top:8px;">
+      <button type="button" class="primary" style="width:100%;" 
+id="btn-save-cfg">Save Keys to Phone</button>
+    </div>
+  </details>
+
+  <div id="status-bar">Ready (v2).</div>
+
 <script>
-window.onerror=function(m){document.getElementById("msg").textContent="Err: "+m;};
-var pf=[
-{a:"HAMTC",r:"T3-Lite",t:"QQQ",s:29,c:92484.77,p:0,w:0.125},
-{a:"HAMTC",r:"T3-Lite",t:"SPY",s:75,c:0,p:0,w:0.375},
-{a:"HAMTC",r:"T3-Lite",t:"SGOV",s:900,c:0,p:0,w:0.5},
-{a:"Roth_IRA",r:"S2-Core",t:"VMFXX",s:0,c:29641.83,p:1,w:1},
-{a:"OE",r:"T3-Lite",t:"SGOV",s:0,c:50000,p:0,w:0.5}
-];
-var md={spy:0,sma:0,reg:"BEAR_50"},tok=null;
-function say(t){document.getElementById("msg").textContent=t;}
-function saveCfg(){
-localStorage.setItem("fh",document.getElementById("kFh").value.trim());
-localStorage.setItem("td",document.getElementById("kTd").value.trim());
-localStorage.setItem("id",document.getElementById("kId").value.trim());
-localStorage.setItem("cl",document.getElementById("kCl").value.trim());
-say("Saved at "+new Date().toLocaleTimeString());
-}
-function draw(){
-var c=document.getElementById("accts");c.textContent="";
-var list=[...new Set(pf.map(function(x){return x.a;}))];
-list.forEach(function(ac){
-var rows=pf.filter(function(x){return x.a===ac;});
-var nav=rows.reduce(function(sum,x){return sum+(x.s*(x.p||0))+(x.c||0);},0);
-var card=document.createElement("div");card.className="card";
-var hdr=document.createElement("div");hdr.className="hdr";
-hdr.textContent=ac+" ("+rows[0].r+"): $"+nav.toFixed(2);
-card.appendChild(hdr);
-var tbl=document.createElement("table");
-rows.forEach(function(x){
-var tr=document.createElement("tr");
-var px=x.p||0;
-var tgt=px>0?Math.round((nav*x.w)/px):x.s;
-var d=px>0?(tgt-x.s):0;
-var td1=document.createElement("td");td1.textContent=x.t;
-var td2=document.createElement("td");td2.className="num";td2.textContent=x.s;
-var td3=document.createElement("td");td3.className="num "+(d>0?"pos":(d<0?"neg":"zer"));td3.textContent=d>0?"+"+d:d;
-var td4=document.createElement("td");td4.className="num";td4.textContent=px>0?"$"+px.toFixed(2):"--";
-tr.appendChild(td1);tr.appendChild(td2);tr.appendChild(td3);tr.appendChild(td4);
-tbl.appendChild(tr);
+  window.onerror = function(msg) {
+    document.getElementById("status-bar").textContent = "Script Error: " + msg;
+  };
+
+  var portfolio = [
+    { account: "HAMTC", ruleset: "T3-Lite", ticker: "QQQ", shares: 29, cash: 92484.77, price: 0, targetWt: 0.125 },
+    { account: "HAMTC", ruleset: "T3-Lite", ticker: "SPY", shares: 75, cash: 0, price: 0, targetWt: 0.375 },
+    { account: "HAMTC", ruleset: "T3-Lite", ticker: "SGOV", shares: 900, cash: 0, price: 0, targetWt: 0.500 },
+    { account: "Roth_IRA", ruleset: "S2-Core", ticker: "VMFXX", shares: 0, cash: 29641.83, price: 1.00, targetWt: 1.000 },
+    { account: "OE", ruleset: 
+"T3-Lite", ticker: "SGOV", shares: 0, cash: 50000.00, price: 0, targetWt: 0.500 }
+  ];
+
+  var marketData = { spyPrice: 0, spySma200: 0, regime: "BEAR_50" };
+  var googleAccessToken = null;
+  var gsiLoaded = false;
+
+  function setStatus(msg) {
+    document.getElementById("status-bar").textContent = msg;
+  }
+
+  function extractCleanSheetId(rawInput) {
+    if (!rawInput) return "";
+    var trimmed = rawInput.trim();
+    var match = trimmed.match(/\/d\/([a-zA-Z0-9-_]+)/);
+    if (match && match[1]) return match[1];
+    return trimmed.replace(/[^a-zA-Z0-9-_]/g, "");
+  }
+
+  function loadGsiScript() {
+    if (gsiLoaded || document.getElementById("gsi-script")) return;
+    var s = document.createElement("script");
+    s.id = "gsi-script";
+    s.src = "https://" + "accounts.google.com/gsi/client";
+    s.async = true;
+    s.defer = true;
+    s.onload = function() { gsiLoaded = true; };
+    document.head.appendChild(s);
+  }
+
+  function saveConfig() {
+    try {
+      var cleanId = 
+extractCleanSheetId(document.getElementById("cfg-sheetid").value);
+      document.getElementById("cfg-sheetid").value = cleanId;
+      localStorage.setItem("fh_key", document.getElementById("cfg-finnhub").value.trim());
+      localStorage.setItem("td_key", document.getElementById("cfg-twelve").value.trim());
+      localStorage.setItem("gs_id", cleanId);
+      
+localStorage.setItem("gs_client", document.getElementById("cfg-clientid").value.trim());
+      setStatus("Saved! Clean Sheet ID: " + (cleanId || "EMPTY"));
+    } catch (e) {
+      setStatus("Storage error: " + e.message);
+    }
+  }
+
+  function setGateBadge(id, text, isTrip) {
+    var el = document.getElementById(id);
+    el.textContent = text;
+    el.className = isTrip ? "badge-trip" : 
+"badge-ok";
+  }
+
+  function setBox(id, cls) {
+    var el = document.getElementById(id);
+    el.className = "p-box " + cls;
+  }
+
+  function evaluateGates() {
+    var spy = marketData.spyPrice;
+    var sma = marketData.spySma200;
+    if (!spy || !sma) return;
+
+    var diff = ((spy - sma) / sma) * 
+100;
+    var sign = diff >= 0 ? "+" : "";
+    document.getElementById("spy-badge").textContent = "SPY: $" + spy.toFixed(2) + " | 200D: $" + sma.toFixed(2) + " (" + sign + diff.toFixed(2) + "%)";
+
+    var isBull = diff > 1.5;
+    var isBear = diff < -1.5;
+    var isCb3 = diff < -3.0;
+    var isCb10 = diff < -10.0;
+
+    setGateBadge("g-bull", isBull ? "TRUE" : "FALSE", isBull);
+    setGateBadge("g-bear", isBear ? "TRIPPED" : "CLEAR", 
+isBear);
+    setGateBadge("g-buf", (!isBull && !isBear) ? "IN BAND" : "OUTSIDE", false);
+    setGateBadge("g-cb3", isCb3 ? "TRIPPED" : "CLEAR", isCb3);
+    setGateBadge("g-cb10", isCb10 ? "TRIPPED" : "CLEAR", isCb10);
+
+    ["p-100", "p-75", "p-50", "p-25", "p-0"].forEach(function(id) {
+      document.getElementById(id).className = "p-box";
+    });
+
+    var dateEl = 
+document.getElementById("eval-date");
+    if (isCb10) {
+      marketData.regime = "DEEP_BEAR_25";
+      setBox("p-25", "active-bear");
+      dateEl.className = "date-cyan";
+    } else if (isBull) {
+      marketData.regime = "BULL_100";
+      setBox("p-100", "active-bull");
+      dateEl.className = "date-red";
+    } else {
+      marketData.regime = "BEAR_50";
+      setBox("p-50", 
+"active-bear");
+      dateEl.className = "date-cyan";
+    }
+  }
+
+  function makeCell(text, cls) {
+    var td = document.createElement("td");
+    if (cls) td.className = cls;
+    td.textContent = text;
+    return td;
+  }
+
+  function renderAccounts() {
+    var container = 
+document.getElementById("accounts-container");
+    container.textContent = "";
+    var accounts = [];
+    portfolio.forEach(function(p) {
+      if (accounts.indexOf(p.account) === -1) accounts.push(p.account);
+    });
+
+    accounts.forEach(function(acct) {
+      var rows = portfolio.filter(function(p) { return p.account === acct; });
+      var nav = 
+rows.reduce(function(s, r) { return s + (r.shares * (r.price || 0)) + (r.cash || 0); }, 0);
+
+      var card = document.createElement("div");
+      card.className = "acct-card";
+
+      var hdr = document.createElement("div");
+      hdr.className = "acct-header";
+
+      var title = document.createElement("span");
+      title.className = "acct-title";
+      title.textContent = acct + " (" 
++ rows[0].ruleset + ")";
+
+      var navEl = document.createElement("span");
+      navEl.className = "acct-nav";
+      navEl.textContent = "$" + nav.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      hdr.appendChild(title);
+      hdr.appendChild(navEl);
+      card.appendChild(hdr);
+
+      var tbl = 
+document.createElement("table");
+      var thead = document.createElement("thead");
+      var trH = document.createElement("tr");
+      ["Ticker", "Shs", "Delta", "Price", "Limit / Skip"].forEach(function(label, idx) {
+        var th = document.createElement("th");
+        if (idx > 0) th.className = "num";
+        th.textContent = label;
+        trH.appendChild(th);
+      
 });
-card.appendChild(tbl);c.appendChild(card);
+      thead.appendChild(trH);
+      tbl.appendChild(thead);
+
+      var tbody = document.createElement("tbody");
+      rows.forEach(function(r) {
+        var tr = document.createElement("tr");
+        var px = r.price || 0;
+        var targetShs = px > 0 ? Math.round((nav * (r.targetWt || 0)) / px) : r.shares;
+        var delta = px > 0 ? (targetShs - r.shares) : 0;
+
+        
+tr.appendChild(makeCell(r.ticker, "ticker"));
+        tr.appendChild(makeCell(String(r.shares), "num"));
+
+        var tdDelta = document.createElement("td");
+        tdDelta.className = "num";
+        var spDelta = document.createElement("span");
+        if (delta > 0) {
+          spDelta.className = "delta-pos";
+          spDelta.textContent = "+" + delta;
+        } else if (delta < 0) 
+{
+          spDelta.className = "delta-neg";
+          spDelta.textContent = String(delta);
+        } else {
+          spDelta.className = "delta-zero";
+          spDelta.textContent = "0";
+        }
+        tdDelta.appendChild(spDelta);
+        tr.appendChild(tdDelta);
+
+        tr.appendChild(makeCell(px > 0 ? "$" + px.toFixed(2) : "--", "num"));
+
+        var tdLim = document.createElement("td");
+        tdLim.className = "num";
+        if (px > 0 && r.ticker !== "VMFXX") {
+          var spLim = document.createElement("span");
+          spLim.className = "limit-green";
+          spLim.textContent = (px * 1.0025).toFixed(2);
+          var spSep = document.createTextNode(" / ");
+          var spCeil = 
+document.createElement("span");
+          spCeil.className = "ceil-red";
+          spCeil.textContent = (px * 1.0150).toFixed(2);
+          tdLim.appendChild(spLim);
+          tdLim.appendChild(spSep);
+          tdLim.appendChild(spCeil);
+        } else {
+          tdLim.textContent = "--";
+        }
+        tr.appendChild(tdLim);
+        tbody.appendChild(tr);
+      });
+
+      
+tbl.appendChild(tbody);
+      card.appendChild(tbl);
+      container.appendChild(card);
+    });
+  }
+
+  async function refreshAll() {
+    var fhKey = localStorage.getItem("fh_key");
+    var tdKey = localStorage.getItem("td_key");
+    if (!fhKey && !tdKey) return setStatus("Enter Finnhub or Twelve Data key first.");
+    setStatus("Fetching live quotes & 200-DMA...");
+
+    var tickers = ["SPY", "QQQ", 
+"SGOV"];
+    portfolio.forEach(function(p) {
+      if (p.ticker !== "VMFXX" && p.ticker !== "CASH" && tickers.indexOf(p.ticker) === -1) {
+        tickers.push(p.ticker);
+      }
+    });
+
+    var quotes = { VMFXX: 1.00 };
+    var fhPrefix = "https://" + "finnhub.io/api/v1/quote?symbol=";
+    var tdQPrefix = "https://" + "api.twelvedata.com/quote?symbol=";
+    var tdSmaUrl = "https://" + 
+"api.twelvedata.com/sma?symbol=SPY&interval=1day&time_period=200&outputsize=1&apikey=";
+
+    for (var i = 0; i < tickers.length; i++) {
+      var sym = tickers[i];
+      var px = null;
+      if (fhKey) {
+        try {
+          var r = await fetch(fhPrefix + encodeURIComponent(sym) + "&token=" + fhKey);
+          var d = await r.json();
+          if (d && d.c > 0) px = d.c;
+        } catch (e) {}
+      
+}
+      if (!px && tdKey) {
+        try {
+          var r2 = await fetch(tdQPrefix + encodeURIComponent(sym) + "&apikey=" + tdKey);
+          var d2 = await r2.json();
+          if (d2 && d2.close) px = parseFloat(d2.close);
+        } catch (e) {}
+      }
+      if (px) quotes[sym] = px;
+    }
+
+    if (tdKey) {
+      try {
+        var r3 = await 
+fetch(tdSmaUrl + tdKey);
+        var d3 = await r3.json();
+        if (d3 && d3.values && d3.values[0]) {
+          marketData.spySma200 = parseFloat(d3.values[0].sma);
+        }
+      } catch (e) {}
+    }
+
+    marketData.spyPrice = quotes.SPY || 0;
+    portfolio.forEach(function(row) {
+      if (quotes[row.ticker]) row.price = quotes[row.ticker];
+    
 });
-}
-async function getQ(){
-var fh=localStorage.getItem("fh"),td=localStorage.getItem("td");
-if(!fh&&!td)return say("Enter API key first.");
-say("Loading quotes...");
-var syms=[...new Set(pf.map(function(x){return x.t;}).concat(["SPY","QQQ","SGOV"]))].filter(function(t){return t!=="VMFXX";});
-var q={VMFXX:1};
-for(var i=0;i<syms.length;i++){
-var s=syms[i],px=null;
-if(fh){try{var r=await fetch("https://finnhub.io"+s+"&token="+fh);var d=await r.json();if(d&&d.c>0)px=d.c;}catch(e){}}
-if(!px&&td){try{var r2=await fetch("https://twelvedata.com"+s+"&apikey="+td);var d2=await r2.json();if(d2&&d2.close)px=parseFloat(d2.close);}catch(e){}}
-if(px)q[s]=px;
-}
-if(td){try{var r3=await fetch("https://twelvedata.com"+td);var d3=await r3.json();if(d3&&d3.values&&d3.values[0])md.sma=parseFloat(d3.values[0].sma);}catch(e){}}
-md.spy=q.SPY||0;
-pf.forEach(function(x){if(q[x.t])x.p=q[x.t];});
-if(md.spy&&md.sma){
-var df=((md.spy-md.sma)/md.sma)*100;
-document.getElementById("spy").textContent="SPY: $"+md.spy.toFixed(2)+" | 200D: $"+md.sma.toFixed(2)+" ("+df.toFixed(2)+"%)";
-document.getElementById("g1").textContent=df>1.5?"TRUE":"FALSE";
-document.getElementById("g2").textContent=df<-1.5?"TRIPPED":"CLEAR";
-document.getElementById("g3").textContent=df<-3?"TRIPPED":"CLEAR";
-document.getElementById("g4").textContent=df<-10?"TRIPPED":"CLEAR";
-}
-draw();say("Updated "+new Date().toLocaleTimeString());
-}
-function syncG(){
-var cl=localStorage.getItem("cl");
-if(!cl)return say("Enter Client ID first.");
-if(typeof google==="undefined")return say("Google script loading, tap again.");
-var c=google.accounts.oauth2.initTokenClient({client_id:cl,scope:"https://googleapis.com",callback:function(resp){
-if(resp.error)return say("Auth err: "+resp.error);
-tok=resp.access_token;say("Connected! Reading...");loadS();
-}});
-c.requestAccessToken({prompt:""});
-}
-async function loadS(){
-var id=localStorage.getItem("id");
-if(!tok||!id)return say("Missing Sheet ID.");
-try{
-var r=await fetch("https://googleapis.com"+id+"/values/Holdings!A2:G50",{headers:{Authorization:"Bearer "+tok}});
-var d=await r.json();
-if(d.error)return say("Sheet err: "+d.error.message);
-if(d.values&&d.values.length){
-pf=d.values.map(function(row){return{a:row[0]||"HAMTC",r:row[1]||"T3-Lite",t:row[2]||"SGOV",s:parseFloat(row[3])||0,c:parseFloat(row[5])||0,p:row[2]==="VMFXX"?1:0,w:0.5};});
-draw();say("Loaded "+pf.length+" rows.");
-}else{say("Holdings tab empty.");}
-}catch(e){say("Err: "+e.message);}
-}
-async function saveA(){
-var id=localStorage.getItem("id");
-if(!tok||!id)return say("Tap Sheet Sync first.");
-var now=new Date().toISOString();
-var list=[...new Set(pf.map(function(x){return x.a;}))];
-var rows=list.map(function(ac){
-var items=pf.filter(function(x){return x.a===ac;});
-var nav=items.reduce(function(sum,x){return sum+(x.s*(x.p||0))+(x.c||0);},0);
-return[now,ac,items[0].r,md.reg,"SPY:"+md.spy,"Auto",nav.toFixed(2),nav.toFixed(2),"0%","","","v1","Mobile"];
-});
-try{
-var r=await fetch("https://googleapis.com"+id+"/values/AuditLog!A:M:append?valueInputOption=USER_ENTERED",{method:"POST",headers:{Authorization:"Bearer "+tok,"Content-Type":"application/json"},body:JSON.stringify({values:rows})});
-var d=await r.json();
-if(d.error)return say("Save err: "+d.error.message);
-say("Audit saved!");
-}catch(e){say("Err: "+e.message);}
-}
-document.getElementById("kFh").value=localStorage.getItem("fh")||"";
-document.getElementById("kTd").value=localStorage.getItem("td")||"";
-document.getElementById("kId").value=localStorage.getItem("id")||"";
-document.getElementById("kCl").value=localStorage.getItem("cl")||"";
-document.getElementById("dt").textContent=new Date().toISOString().split("T")[0];
-document.getElementById("bSave").onclick=saveCfg;
+
+    evaluateGates();
+    renderAccounts();
+    setStatus("Quotes updated at " + new Date().toLocaleTimeString());
+  }
+
+  function connectGoogleSheets() {
+    var clientId = localStorage.getItem("gs_client");
+    if (!clientId) return setStatus("Enter Google OAuth Client ID first.");
+    if (typeof google === "undefined" || 
+!google.accounts || !google.accounts.oauth2) {
+      loadGsiScript();
+      return setStatus("Google Sign-In loading—tap Sheet Sync again in 2 sec.");
+    }
+
+    var client = google.accounts.oauth2.initTokenClient({
+      client_id: clientId,
+      scope: "https://" + "www.googleapis.com/auth/spreadsheets",
+      callback: function(resp) {
+        if (resp.error) return setStatus("OAuth Error: " + 
+resp.error);
+        if (resp.access_token) {
+          googleAccessToken = resp.access_token;
+          setStatus("Authorized! Inspecting spreadsheet tabs...");
+          discoverAndLoadSheet();
+        }
+      }
+    });
+    client.requestAccessToken({ prompt: "" });
+  }
+
+  async function discoverAndLoadSheet() {
+    var sheetId = 
+extractCleanSheetId(localStorage.getItem("gs_id"));
+    if (!googleAccessToken || !sheetId) return setStatus("Missing Sheet ID.");
+
+    var baseUrl = "https://" + "sheets.googleapis.com/v4/spreadsheets/" + sheetId;
+    var headers = { Authorization: "Bearer " + googleAccessToken, "Content-Type": "application/json" };
+
+    try {
+      // 1. Inspect actual tab names so we never fail on Sheet1 vs 
+Holdings
+      var metaRes = await fetch(baseUrl + "?fields=sheets.properties.title", { headers: headers });
+      var meta = await metaRes.json();
+      if (meta.error) {
+        return setStatus("Meta Error (" + meta.error.code + "): " + meta.error.message + " [ID: " + sheetId + "]");
+      }
+
+      var tabNames = (meta.sheets || []).map(function(s) { return s.properties.title; });
+      var primaryTab = 
+tabNames.indexOf("Holdings") !== -1 ? "Holdings" : (tabNames[0] || "Sheet1");
+
+      // 2. Auto-create AuditLog and MarketHistory tabs if missing
+      var requests = [];
+      if (tabNames.indexOf("AuditLog") === -1) {
+        requests.push({ addSheet: { properties: { title: "AuditLog" } } });
+      }
+      if (tabNames.indexOf("MarketHistory") === -1) 
+{
+        requests.push({ addSheet: { properties: { title: "MarketHistory" } } });
+      }
+      if (requests.length > 0) {
+        await fetch(baseUrl + ":batchUpdate", {
+          method: "POST",
+          headers: headers,
+          body: JSON.stringify({ requests: requests })
+        });
+      }
+
+      // 3. Read rows from detected primary tab
+      var range = 
+encodeURIComponent("'" + primaryTab + "'!A2:G50");
+      var valRes = await fetch(baseUrl + "/values/" + range, { headers: headers });
+      var data = await valRes.json();
+      if (data.error) {
+        return setStatus("Read Error (" + data.error.code + "): " + data.error.message);
+      }
+
+      if (data.values && data.values.length > 0) {
+        portfolio = data.values.map(function(r) {
+          return 
+{
+            account: r[0] || "HAMTC",
+            ruleset: r[1] || "T3-Lite",
+            ticker: r[2] || "SGOV",
+            shares: parseFloat(r[3]) || 0,
+            cash: parseFloat(r[5]) || 0,
+            price: r[2] === "VMFXX" ? 1.00 : 0,
+            targetWt: 0.50
+          };
+        });
+        renderAccounts();
+        setStatus("Synced " + portfolio.length + " rows from tab [" + primaryTab + "].");
+      } else 
+{
+        setStatus("Connected to [" + primaryTab + "], but rows A2:G50 are empty.");
+      }
+    } catch (e) {
+      setStatus("Fetch error: " + e.message);
+    }
+  }
+
+  async function logAllAudits() {
+    var sheetId = extractCleanSheetId(localStorage.getItem("gs_id"));
+    if (!googleAccessToken || !sheetId) return setStatus("Tap Sheet Sync first to 
+connect.");
+
+    var now = new Date().toISOString();
+    var accounts = [];
+    portfolio.forEach(function(p) {
+      if (accounts.indexOf(p.account) === -1) accounts.push(p.account);
+    });
+
+    var rows = accounts.map(function(acct) {
+      var items = portfolio.filter(function(p) { return p.account === acct; });
+      var nav = 
+items.reduce(function(s, r) { return s + (r.shares * (r.price || 0)) + (r.cash || 0); }, 0);
+      return [
+        now, acct, items[0].ruleset, marketData.regime,
+        "SPY:" + marketData.spyPrice + "|200D:" + marketData.spySma200,
+        "Auto", nav.toFixed(2), nav.toFixed(2), "0.00%", "", "", "v2.0", "Mobile HTML Sync"
+      ];
+    });
+
+    try {
+      var url = "https://" + 
+"sheets.googleapis.com/v4/spreadsheets/" + sheetId + "/values/AuditLog!A:M:append?valueInputOption=USER_ENTERED";
+      var res = await fetch(url, {
+        method: "POST",
+        headers: { Authorization: "Bearer " + googleAccessToken, "Content-Type": "application/json" },
+        body: JSON.stringify({ values: rows })
+      });
+      var data = await res.json();
+      if (data.error) return setStatus("Save Error (" + data.error.code + "): " + 
+data.error.message);
+      setStatus("Audit saved to AuditLog tab!");
+    } catch (e) {
+      setStatus("Save failed: " + e.message);
+    }
+  }
+
+  loadGsiScript();
+  document.getElementById("cfg-finnhub").value = localStorage.getItem("fh_key") || "";
+  document.getElementById("cfg-twelve").value = localStorage.getItem("td_key") || 
+"";
+  document.getElementById("cfg-sheetid").value = localStorage.getItem("gs_id") || "";
+  document.getElementById("cfg-clientid").value = localStorage.getItem("gs_client") || "";
+  document.getElementById("eval-date").textContent = new Date().toISOString().split("T")[0];
+
+  document.getElementById("btn-save-cfg").addEventListener("click", 
+saveConfig);
+  document.getElementById("btn-quotes").addEventListener("click", refreshAll);
+  document.getElementById("btn-sync").addEventListener("click", connectGoogleSheets);
+  document.getElementById("btn-audit").addEventListener("click", logAllAudits);
+
+  renderAccounts();
+</script>
+</body>
+</html>
