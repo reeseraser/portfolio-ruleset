@@ -315,7 +315,7 @@ async function loadHoldingsFromSheet() {
   var sheetId = extractCleanSheetId(localStorage.getItem("gs_id"));
   if (!googleAccessToken || !sheetId) return setStatus("Missing Sheet ID or Token.");
   var headers = { Authorization: "Bearer " + googleAccessToken };
-  var baseUrl = "https://googleapis.com" + sheetId;
+  var baseUrl = "https://" + "https://googleapis.com" + sheetId;
 
   try {
     var res = await fetch(baseUrl + "/values/Holdings!A2:G50", { headers: headers });
@@ -359,7 +359,7 @@ async function saveEverythingToSheet() {
   if (!googleAccessToken || !sheetId) return setStatus("Tap Sync first to authorize Google Sheets.");
 
   var headers = { Authorization: "Bearer " + googleAccessToken, "Content-Type": "application/json" };
-  var baseUrl = "https://googleapis.com" + sheetId;
+  var baseUrl = "https://" + "https://googleapis.com" + sheetId;
   var today = new Date().toISOString().split("T")[0];
   var now = new Date().toISOString();
 
