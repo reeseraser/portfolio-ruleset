@@ -483,7 +483,7 @@
     }).join("");
   }
 
-  function renderAccounts() {
+    function renderAccounts() {
     const container = document.getElementById("accounts-container");
     const html = ACCOUNT_ORDER.map(function (acct) {
       const data = state.holdings[acct];
@@ -499,8 +499,10 @@
         const sym = (pos.ticker || "").toUpperCase();
         const shs = Number(pos.shares) || 0;
         const avg = Number(pos.avgCost) || 0;
-        const pxObj = getDisplayPrice(sym, avg);
-        const px = pxObj.price;
+
+        const livePx = getLivePrice(sym);
+        const isUpToDate = livePx > 0 || sym === "VMFXX" || sym === "CASH";
+        const px = livePx > 0 ? livePx : (sym === "SGOV" ? 100.4 : avg);
         const val = shs * px;
         posTotal += val;
 
@@ -522,18 +524,17 @@
         const s20 = state.smas[sym] ? state.smas[sym].sma20 : null;
         const warnTag = (acct === "HAMTC" && px > 0 && s20 && px < s20) ? '<span class="flag-warn">&lt;20D</span>' : "";
         const avgHtml = avg > 0 && sym !== "VMFXX" ? '<div style="font-size:0.76rem;color:var(--muted);">Avg $' + avg.toFixed(2) + '</div>' : "";
-        const pxSubHtml = !pxObj.isLive && sym !== "VMFXX" && sym !== "SGOV"
-          ? '<div style="font-size:0.72rem;color:var(--warn);">Cost Basis</div>'
-          : "";
         const lmtHtml = ord && ord.limitPrice ? '<div class="limit-green">LMT $' + ord.limitPrice.toFixed(2) + '</div>' : "";
         const stopHtml = ord && ord.stopPrice ? '<div style="font-size:0.76rem;color:var(--warn);">STP $' + ord.stopPrice.toFixed(2) + '</div>' : "";
+
+        const staleStyle = isUpToDate ? "" : ' style="color:var(--warn);opacity:0.85;"';
 
         return (
           "<tr>" +
             '<td class="ticker">' + sym + warnTag + avgHtml + '</td>' +
             '<td class="num">' + shs + '</td>' +
-            '<td class="num">$' + px.toFixed(2) + pxSubHtml + '</td>' +
-            '<td class="num">$' + val.toLocaleString("en-US", { maximumFractionDigits: 0 }) + '</td>' +
+            '<td class="num"' + staleStyle + '>$' + px.toFixed(2) + '</td>' +
+            '<td class="num"' + staleStyle + '>$' + val.toLocaleString("en-US", { maximumFractionDigits: 0 }) + '</td>' +
             '<td class="num"><span class="' + dClass + '">' + dText + '</span>' + lmtHtml + stopHtml + '</td>' +
           "</tr>"
         );
@@ -567,6 +568,7 @@
     container.innerHTML = html;
     bindTableEvents();
   }
+
 
   function bindTableEvents() {
     document.querySelectorAll(".edit-sym, .edit-num").forEach(function (inp) {
