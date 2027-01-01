@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Portfolio Ruleset Master — Q1 2027</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app-shell">
+    <!-- Compact Toolbar -->
+    <header class="toolbar">
+      <span id="status-text" class="status-pill">Ready · Q1 2027</span>
+      <div class="toolbar-actions">
+        <button id="btn-refresh-quotes" class="btn">Quotes</button>
+        <button id="btn-sync" class="btn">Sync</button>
+        <button id="btn-save" class="btn btn-primary">Save</button>
+      </div>
+    </header>
+
+    <!-- Posture & NAV Bar -->
+    <section id="posture-bar" class="posture-bar" aria-label="Portfolio Posture"></section>
+
+    <!-- Account Cards (4-Column Layout + 3-Column Sub-Rows) -->
+    <section id="card-hamtc" class="account-card" aria-label="HAMTC Account"></section>
+    <section id="card-oe" class="account-card" aria-label="OE Account"></section>
+    <section id="card-roth" class="account-card" aria-label="Roth IRA Account"></section>
+
+    <!-- Collapsible Config & OAuth Settings Drawer (id="details-config" for sheets.js) -->
+    <details id="details-config" class="config-drawer">
+      <summary>API Keys &amp; Google Sheets OAuth Config</summary>
+      <div class="config-grid">
+        <div class="config-row">
+          <label for="input-finnhub">Finnhub Key</label>
+          <input id="input-finnhub" type="password" placeholder="Finnhub API key" />
+        </div>
+        <div class="config-row">
+          <label for="input-twelve">Twelve Data Key</label>
+          <input id="input-twelve" type="password" placeholder="Twelve Data API key" />
+        </div>
+        <div class="config-row">
+          <label for="input-client-id">OAuth Client ID</label>
+          <input id="input-client-id" type="text" placeholder="...apps.googleusercontent.com" />
+        </div>
+        <div class="config-row">
+          <label for="input-sheet-id">Google Sheet ID</label>
+          <input id="input-sheet-id" type="text" placeholder="178UDWEi0eqLrvcsaW5z1b9FK3kndpBl0SCoySv8uc2o" />
+        </div>
+        <div class="config-row">
+          <span>Redirect URI</span>
+          <button id="btn-copy-uri" type="button" class="btn" style="padding:3px 8px;font-size:0.72rem;">Copy Redirect URI</button>
+        </div>
+      </div>
+    </details>
+  </main>
+
+  <script src="rules.js"></script>
+  <script src="sheets.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
