@@ -1,98 +1,109 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
-  <title></title>
-  <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portfolio Ruleset Engine</title>
+  <link rel="stylesheet" href="style.css?v=20270101" />
 </head>
 <body>
-  <header class="top-header">
-    <div class="title-row">
-      <h1></h1>
-      <span id="spy-badge" class="spy-badge">SPY: -- | 200D: --</span>
-    </div>
-    <div class="posture-bar">
-      <div id="p-100" class="p-box">100/0</div>
-      <div id="p-75" class="p-box">75/25</div>
-      <div id="p-50" class="p-box">50/50</div>
-      <div id="p-25" class="p-box">25/75</div>
-      <div id="p-0" class="p-box">0/100</div>
-    </div>
-    <div class="asof-row">
-      <span>AS OF: <strong id="eval-date" class="date-cyan">--</strong></span>
-      <span id="regime-pill" class="badge-muted">STATE 2 CAUTION</span>
-    </div>
-  </header>
+  <div class="top-meta" style="margin-bottom: 8px;">
+    <strong style="color: var(--text); font-size: 18px;">Portfolio Ruleset Engine</strong>
+    <span id="spy-badge" class="badge-muted">SPY: -- | 200D: --</span>
+  </div>
 
-  <nav class="toolbar">
-    <button type="button" id="btn-quotes" class="btn">↻ Quotes</button>
-    <button type="button" id="btn-edit" class="btn">✎ Edit</button>
-    <button type="button" id="btn-eval" class="btn primary">⚡ Eval</button>
-    <button type="button" id="btn-sync" class="btn">🔗 Sync</button>
-    <button type="button" id="btn-save-all" class="btn">💾 Save</button>
-  </nav>
+  <!-- 5-Box Compact Posture Bar -->
+  <div class="posture-bar">
+    <div id="p-100" class="p-box">100/0</div>
+    <div id="p-75" class="p-box">75/25</div>
+    <div id="p-50" class="p-box active-bear">50/50</div>
+    <div id="p-25" class="p-box">25/75</div>
+    <div id="p-0" class="p-box">0/100</div>
+  </div>
 
-  <main id="accounts-container" class="accounts-wrap"></main>
+  <!-- Top Metadata Row -->
+  <div class="top-meta">
+    <span>AS OF: <span id="eval-date" class="date-cyan">--</span></span>
+    <span id="regime-pill" class="badge-ok">STATE 2 CAUTION</span>
+  </div>
 
-  <details id="details-audit" class="dropdown-card">
-    <summary>
+  <!-- 5-Button Mobile Toolbar -->
+  <div class="toolbar">
+    <button type="button" id="btn-quotes" class="primary">↻ Quotes</button>
+    <button type="button" id="btn-edit">✎ Edit</button>
+    <button type="button" id="btn-eval" class="warn">⚡ Eval</button>
+    <button type="button" id="btn-sync">🔗 Sync</button>
+    <button type="button" id="btn-save-all" class="success">💾 Save</button>
+  </div>
+
+  <!-- Live Eval Audit Panel -->
+  <div class="eval-panel">
+    <div class="eval-hdr">
       <span>⚡ Live Ruleset Audit Summary</span>
       <span id="audit-summary-badge" class="badge-muted">TAP EVAL</span>
-    </summary>
-    <div id="eval-box" class="dropdown-body">
-      <div class="muted-note">Tap ⚡ Eval to run audit details and update Action columns.</div>
     </div>
-  </details>
+    <div id="eval-box" style="color: var(--muted); font-size: 14px;">
+      Tap ⚡ Eval to run audit details and update Action columns.
+    </div>
+  </div>
 
-  <details id="details-gates" class="dropdown-card">
+  <!-- Account Cards Container -->
+  <div id="accounts-container"></div>
+
+  <!-- Collapsible Gates & SMA Tracking -->
+  <details id="details-gates">
     <summary>
       <span>🛡 Gates &amp; 20D/50D SMA Tracking</span>
       <span class="badge-muted">DETAILS</span>
     </summary>
-    <div class="dropdown-body">
+    <div class="gate-list">
       <div class="gate-row"><span>SPY &gt; 200-DMA (+1.5% Bull)</span><span id="g-bull" class="badge-muted">--</span></div>
-      <div class="gate-row"><span>SPY &lt; 200-DMA (-1.5% Bear)</span><span id="g-bear" class="badge-muted">--</span></div>
-      <div class="gate-row"><span>SPY ±1.5% Caution Band</span><span id="g-buf" class="badge-muted">--</span></div>
+      <div class="gate-row"><span>SPY &lt; 200-DMA (-3.0% Bear)</span><span id="g-bear" class="badge-muted">--</span></div>
+      <div class="gate-row"><span>SPY Caution Band</span><span id="g-buf" class="badge-muted">--</span></div>
       <div class="gate-row"><span>Mid-Week -3.0% Breaker</span><span id="g-cb3" class="badge-ok">CLEAR</span></div>
       <div class="gate-row"><span>Deep-Bear -10.0% Breaker</span><span id="g-cb10" class="badge-ok">CLEAR</span></div>
-      <div class="gate-row"><span>APEX-Lite v2.3 Freeze (thru 2027-03-28)</span><span class="badge-ok">LOCKED</span></div>
+      <div class="gate-row"><span>Q1 2027 Parameter Freeze</span><span class="badge-ok">LOCKED</span></div>
       <div class="gate-row"><span>T+1 Limit (+0.25%) / Gap-Skip (+1.50%)</span><span class="badge-ok">ACTIVE</span></div>
-      <hr class="divider">
-      <div id="ticker-tracking-list" class="sma-list">
-        <div class="muted-note">Tap ↻ Quotes to load 20D &amp; 50D SMA tracking...</div>
+      <div id="ticker-tracking-list" style="margin-top: 6px;">
+        <div style="color: var(--muted); font-size: 13px; padding-top: 4px;">
+          Tap ↻ Quotes to load 20D &amp; 50D SMA tracking...
+        </div>
       </div>
     </div>
   </details>
 
-  <details id="details-config" class="dropdown-card">
+  <!-- Collapsible API Keys & Config -->
+  <details id="details-config">
     <summary>
       <span>⚙ API Keys &amp; Spreadsheet Config</span>
       <span class="badge-muted">LOCAL</span>
     </summary>
-    <div class="dropdown-body">
-      <label class="cfg-label">Finnhub API Key
-        <input id="cfg-finnhub" type="password" placeholder="Enter Finnhub key">
-      </label>
-      <label class="cfg-label">Twelve Data API Key
-        <input id="cfg-twelve" type="password" placeholder="Enter Twelve Data key">
-      </label>
-      <label class="cfg-label">Google Spreadsheet URL or ID
-        <input id="cfg-sheetid" type="text" placeholder="Paste Google Sheet URL or ID">
-      </label>
-      <label class="cfg-label">Google Cloud OAuth Client ID
-        <input id="cfg-clientid" type="text" placeholder="xxxx.apps.googleusercontent.com">
-      </label>
-      <div class="cfg-actions">
-        <button type="button" id="btn-save-cfg" class="btn primary">Save Keys</button>
-        <button type="button" id="btn-copy-uri" class="btn">Copy Redirect URI</button>
-      </div>
+    <div class="field">
+      <label for="cfg-finnhub">Finnhub API Key</label>
+      <input type="password" id="cfg-finnhub" placeholder="Enter Finnhub key" />
+    </div>
+    <div class="field">
+      <label for="cfg-twelve">Twelve Data API Key</label>
+      <input type="password" id="cfg-twelve" placeholder="Enter Twelve Data key" />
+    </div>
+    <div class="field">
+      <label for="cfg-sheetid">Google Spreadsheet URL or ID</label>
+      <input type="text" id="cfg-sheetid" placeholder="178UDWEi0eqLrvcsaW5z1b9FK3kndpBl0SCoySv8uc2o" />
+    </div>
+    <div class="field">
+      <label for="cfg-clientid">Google Cloud OAuth Client ID</label>
+      <input type="text" id="cfg-clientid" placeholder="https://googleusercontent.com" />
+    </div>
+    <div class="config-actions">
+      <button type="button" id="btn-save-cfg" class="primary">Save Keys</button>
+      <button type="button" id="btn-copy-uri">Copy Redirect URI</button>
     </div>
   </details>
 
-  <footer id="status-bar" class="status-bar">Ready.</footer>
+  <!-- Status Bar -->
+  <div id="status-bar">Ready.</div>
 
-  <script src="rules.js"></script>
-  <script src="app.js"></script>
+  <script src="rules.js?v=20270101"></script>
+  <script src="app.js?v=20270101"></script>
 </body>
 </html>
