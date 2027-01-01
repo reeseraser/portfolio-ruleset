@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Portfolio Ruleset Master — Q1 2027</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Toolbar -->
+    <header class="toolbar">
+      <div id="status-text" class="status-pill">Ready · Q1 2027</div>
+      <div class="toolbar-actions">
+        <button id="btn-refresh-quotes" class="btn btn-primary" type="button">Quotes</button>
+        <button id="btn-sync" class="btn" type="button">Sync</button>
+        <button id="btn-save" class="btn" type="button">Save</button>
+      </div>
+    </header>
+
+    <!-- Macro Posture Bar -->
+    <section id="posture-bar" class="posture-bar" aria-label="Macro Posture"></section>
+
+    <!-- Account Cards -->
+    <main>
+      <section id="card-hamtc" class="account-card" style="margin-bottom: 10px;"></section>
+      <section id="card-oe" class="account-card" style="margin-bottom: 10px;"></section>
+      <section id="card-roth" class="account-card"></section>
+    </main>
+
+    <!-- Hidden Legacy Audit Container -->
+    <section id="eval-box" style="display: none;"></section>
+
+    <!-- Collapsible API & Google Sheets Config Drawer -->
+    <details id="details-config" class="config-drawer">
+      <summary>API Keys &amp; Google Sheets OAuth Config</summary>
+      <div class="config-grid">
+        <label class="config-row">
+          <span>Finnhub Key</span>
+          <input id="input-finnhub" type="password" placeholder="Finnhub API Key" autocomplete="off" />
+        </label>
+        <label class="config-row">
+          <span>Twelve Data Key</span>
+          <input id="input-twelve" type="password" placeholder="Twelve Data API Key" autocomplete="off" />
+        </label>
+        <label class="config-row">
+          <span>OAuth Client ID</span>
+          <input id="input-client-id" type="text" placeholder="xxxx.apps.googleusercontent.com" autocomplete="off" />
+        </label>
+        <label class="config-row">
+          <span>Google Sheet ID</span>
+          <input id="input-sheet-id" type="text" placeholder="Sheet ID or URL" autocomplete="off" />
+        </label>
+        <div class="config-row">
+          <span>Redirect URI</span>
+          <button id="btn-copy-uri" class="btn" type="button">Copy Redirect URI</button>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <!-- Load rules.js and sheets.js before app.js -->
+  <script src="rules.js"></script>
+  <script src="sheets.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
