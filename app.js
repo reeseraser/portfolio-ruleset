@@ -658,8 +658,7 @@
         '"' + String(r.note || "").replace(/"/g, '""') + '"'
       ].join(","));
     });
-    const blob = new Blob([lines.join("
-")], { type: "text/csv;charset=utf-8;" });
+    const blob = new Blob([lines.join("")], { type: "text/csv;charset=utf-8;" });
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
     link.download = "Q1_2027_Freeze_Audit_Log_" + todayKey() + ".csv";
