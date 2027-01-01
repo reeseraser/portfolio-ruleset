@@ -254,6 +254,13 @@ function computeRulesetTargets(portfolioRows, acctName, rulesetId, marketData, t
 }
 
 function evaluateAccountTickets(portfolioRows, acctName, rulesetId, marketData, trackingStats) {
+const isMoneyMkt = sym === "VMFXX" || sym === "CASH";
+let targetShs = px > 0
+  ? (isMoneyMkt ? Math.round(targetDollars * 100) / 100 : Math.round(targetDollars / px))
+  : r.shares;
+let delta = px > 0
+  ? (isMoneyMkt ? Math.round((targetShs - r.shares) * 100) / 100 : (targetShs - r.shares))
+  : 0;
   const rs = resolveAccountRuleset(acctName, rulesetId);
   const spec = RULESET_CATALOG[rs];
   computeRulesetTargets(portfolioRows, acctName, rs, marketData, trackingStats);
