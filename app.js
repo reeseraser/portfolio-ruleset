@@ -4,6 +4,92 @@
    ========================================================================== */
 (function () {
   "use strict";
+/* --- Paced Twelve Data Helper (Max 7 credits/min, 1 credit/ticker) --- */
+const TD_CACHE_KEY = 'td_indicators_cache_v1';
+const TD_BATCH_SIZE = 7;              // Stay below 8 credits/min limit
+const TD_COOLDOWN_MS = 62000;         // 62s cooldown between batches
+const TD_CACHE_TTL_MS = 12 * 3600 * 1000; // 12-hour daily cache
+
+const sleepMs = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function computeIndicatorsFromCandles(values) {
+  const candles = [...values].reverse().map((v) => ({
+    high: parseFloat(v.high),
+    low: parseFloat(v.low),
+    close: parseFloat(v.close),
+  }));
+  if (candles.length < 50) return null;
+
+  const closes = candles.map((c) => c.close);
+  const sma20 = closes.slice(-20).reduce((a, b) => a + b, 0) / 20;
+  const sma50 = closes.slice(-50).reduce((a, b) => a + b, 0) / 50;
+
+  const trs = [];
+  for (let i = 1; i < candles.length; i++) {
+    const { high, low } = candles[i];
+    const pc = candles[i - 1].close;
+    trs.push(Math.max(high - low, Math.abs(high - pc), Math.abs(low - pc)));
+  }
+  let atr14 = trs.slice(0, 14).reduce((a, b) => a + b, 0) / 14;
+  for (let i = 14; i < trs.length; i++) {
+    atr14 = (atr14 * 13 + trs[i]) / 14;
+  }
+
+  return {
+    sma20: Number(sma20.toFixed(2)),
+    sma50: Number(sma50.toFixed(2)),
+    atr14: Number(atr14.toFixed(2)),
+    updatedAt: Date.now(),
+  };
+}
+
+async function fetchPacedTwelveData(tickers, tdApiKey, onBatchUpdate) {
+  if (!tdApiKey) return {};
+  const cache = JSON.parse(localStorage.getItem(TD_CACHE_KEY) || '{}');
+  const now = Date.now();
+
+  const queue = tickers.filter(
+    (t) => !cache[t] || now - cache[t].updatedAt > TD_CACHE_TTL_MS
+  );
+  if (queue.length === 0) return cache;
+
+  for (let i = 0; i < queue.length; i += TD_BATCH_SIZE) {
+    const batch = queue.slice(i, i + TD_BATCH_SIZE);
+    if (typeof setStatus === 'function') {
+      setStatus(`Syncing 20D/50D/ATR (${Math.min(i + batch.length, queue.length)}/${queue.length})...`);
+    }
+
+    await Promise.all(
+      batch.map(async (symbol) => {
+        try {
+          const url = `https://twelvedata.com{encodeURIComponent(
+            symbol
+          )}&interval=1day&outputsize=55&apikey=${encodeURIComponent(tdApiKey)}`;
+          const res = await fetch(url);
+          const data = await res.json();
+          if (data && Array.isArray(data.values)) {
+            const parsed = computeIndicatorsFromCandles(data.values);
+            if (parsed) cache[symbol] = parsed;
+          }
+        } catch (err) {
+          console.warn(`Twelve Data skipped for ${symbol}:`, err);
+        }
+      })
+    );
+
+    localStorage.setItem(TD_CACHE_KEY, JSON.stringify(cache));
+    if (onBatchUpdate) onBatchUpdate(cache);
+
+    if (i + TD_BATCH_SIZE < queue.length) {
+      if (typeof setStatus === 'function') {
+        setStatus(`Pacing 62s for Twelve Data limit (${queue.length - (i + TD_BATCH_SIZE)} left)...`);
+      }
+      await sleepMs(TD_COOLDOWN_MS);
+    }
+  }
+
+  return cache;
+}
 
   const ENDPOINTS = {
     finnhubQuote: atob("aHR0cHM6Ly9maW5uaHViLmlvL2FwaS92MS9xdW90ZQ=="),
