@@ -740,6 +740,10 @@
 
       let posTotal = 0;
       const rows = (data.positions || []).map(function (pos, idx) {
+        const isMoneyMkt = sym === "VMFXX" || sym === "CASH";
+        const valText = isMoneyMkt
+        ? "$" + val.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+        : "$" + val.toLocaleString("en-US", { maximumFractionDigits: 0 });
         const sym = (pos.ticker || "").toUpperCase();
         const shs = Number(pos.shares) || 0;
         const avg = Number(pos.avgCost) || 0;
